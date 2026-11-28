@@ -8,6 +8,10 @@ using System.Collections.Generic;
 
 public class DialogueManager : MonoBehaviour
 {
+    [Header("背景UI参照")]
+    [SerializeField] private Image backgroundImage; // 背景を表示するUI Image
+
+
 
     [Header("共有エモートのマスターリスト")]
     [SerializeField] private Sprite[] sharedEmoteSprites;
@@ -26,6 +30,10 @@ public class DialogueManager : MonoBehaviour
         public bool[] showEmote;                // エモートを表示するかどうか
         public bool[] emoteOnLeftChar;          // trueなら左キャラ、falseなら右キャラ
         public int[] emoteIndices;              // sharedEmoteSprites の何番目を使うか (-1 なら非表示など)
+
+        [Header("背景設定（指定しない場合は前の背景を維持）")]
+        public Sprite eventBackground;      // このイベント開始時に切り替える背景（任意）
+        public Sprite[] backgroundSprites;  // 各セリフ行で切り替える背景（任意・Noneなら維持）
     }
 
     public TMP_Text dialogueText;  // テキスト表示
@@ -332,6 +340,7 @@ public class DialogueManager : MonoBehaviour
         }
         UpdateItemPopup();
         UpdateEmote();
+        UpdateBackground();
     }
 
     void CloseDialogue()
@@ -365,6 +374,34 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    void UpdateBackground()
+    {
+        if (backgroundImage == null || activeDialogueEvents == null) return;
+        if (currentDialogueIndex < 0 || currentDialogueIndex >= activeDialogueEvents.Length) return;
+
+        var ev = activeDialogueEvents[currentDialogueIndex];
+        Sprite targetBg = null;
+
+        // 1. 行ごとの背景指定があれば最優先
+        if (ev.backgroundSprites != null &&
+            currentSentenceIndex >= 0 &&
+            currentSentenceIndex < ev.backgroundSprites.Length &&
+            ev.backgroundSprites[currentSentenceIndex] != null)
+        {
+            targetBg = ev.backgroundSprites[currentSentenceIndex];
+        }
+        // 2. なければイベント共通の背景指定を見る
+        else if (ev.eventBackground != null)
+        {
+            targetBg = ev.eventBackground;
+        }
+
+        // targetBg が null のときは現在の背景を維持する（幕間の途中で変えたい箇所だけ設定すればOK）
+        if (targetBg != null)
+        {
+            backgroundImage.sprite = targetBg;
+        }
+    }
 
     void UpdateEmote()
     {
