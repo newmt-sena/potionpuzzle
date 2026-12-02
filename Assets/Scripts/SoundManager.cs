@@ -7,35 +7,59 @@ public class SoundManager : MonoBehaviour
     public enum BGMType
     {
         None,
-        Title,
-        Talk,
-        Mixing,
-        Note,
-        Ending
+        Title,      // タイトル画面
+        Opening,    // オープニング（紙芝居）
+        Intro,      // 導入会話
+        Mixing,     // 調合（メインパート・手帳など）
+        Interlude,  // 幕間会話
+        Ending,     // エンディング会話（エピローグ前）
+        Epilogue    // エピローグ（エンディング紙芝居）
     }
 
     public enum SEType
     {
         None,
 
+        // ==========================================
         // UI操作系
+        // ==========================================
         UI_Click,       // 汎用ボタン決定・確定
-        UI_Cancel,      // キャンセル・戻る・リセット
-        UI_Select,      // 選択・切り替え（素材選択やタブ/ページ送りなど）
+        UI_Cancel,      // キャンセル・戻る・閉じる
+        UI_Select,      // 選択・切り替え
+        UI_Option,      // オプション（歯車）開閉
+        UI_Slider,      // 音量スライダー等のテスト音
+        UI_BookOpen,    // レシピ手帳を開く/閉じる
+        UI_BookClose,
+        UI_PageTurn,    // ページめくり・紙が擦れる音
 
-        // 文字送り（キャラ別）
-        Voice_Ether, // エーテル文字送り
-        Voice_Arcana, // アルカナ文字送り
+        // ==========================================
+        // 文字送り・ナレーション系
+        // ==========================================
+        Voice_Ether,    // エーテル文字送り
+        Voice_Arcana,   // アルカナ文字送り
+        Voice_Narration,// 紙芝居・ナレーション文字送り（必要であれば）
 
+        // ==========================================
         // 調合・アクション系
+        // ==========================================
+        Mix_Pick,       // 素材をつかむ・取り出す
+        Mix_Drop,       // 鍋・フラスコへ素材を投入（ポチャン／粉）
+        Mix_Heat,       // 火加減・加熱・点火
+        Mix_Stir,       // 調合中・煮出し・沸騰／攪拌
+        Mix_Pour,       // ポーション完成・瓶へ注ぐ音
         Mix_Brew,       // 調合するボタンを押したとき
-        Mix_Taste,      // 試飲するボタンを押したとき
+        Mix_Taste,      // 試飲するボタンを押したとき（ゴクッ等）
         Mix_Reset,      // リセットボタンを押したとき
 
+        // ==========================================
         // 結果・演出系
-        Result_Success, // 調合成功・レシピ確定など
-        Result_Fail,    // 調合失敗など
-        Stamp_Confirm   // ノート確定（ハンコ）など
+        // ==========================================
+        Result_Success, // 調合成功・レシピ特定成功など
+        Result_Fail,    // 調合失敗・ハズレ・ショックなど
+        Result_Flash,   // ひらめき（EDのアイデア思いつき等）
+        Stamp_Confirm,  // ハンコ押下
+        Note_Write,     //ドロップダウンのクリック時
+
     }
 
     [Serializable]
@@ -277,6 +301,7 @@ public class SoundManager : MonoBehaviour
             return;
         }
 
+        Debug.Log($"PlaySE: {type}");
         SetupDefaultAudioSources();
         seAudioSource.PlayOneShot(entry.clip);
     }

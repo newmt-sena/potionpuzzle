@@ -106,7 +106,7 @@ public class MixingManager : MonoBehaviour
 
         if (resetButton != null)
         {
-            resetButton.onClick.AddListener(ResetSelection);
+            resetButton.onClick.AddListener(() => ResetSelection());
         }
 
         if (tasteResultText != null)
@@ -179,6 +179,7 @@ public class MixingManager : MonoBehaviour
             selectedIngredient2 = name;
         }
 
+        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Pick);
         UpdateUI();
     }
 
@@ -246,10 +247,12 @@ public class MixingManager : MonoBehaviour
         {
             resetButton.interactable = hasSelection;
         }
+        
     }
 
     public void SetTemperature(int tempIndex)
     {
+        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Heat);
         if (currentPhase != PotionPhase.Inputting) return; // 選択中以外は温度変更不可
 
         currentTemp = (MixingResultDatabase.Temperature)tempIndex;
@@ -365,7 +368,7 @@ public class MixingManager : MonoBehaviour
         else 
         {
             currentPhase = PotionPhase.Failed;
-            SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Brew);
+            SoundManager.Instance.PlaySE(SoundManager.SEType.Result_Fail);
 
 
             if (potionPreviewImage != null)
@@ -397,7 +400,7 @@ public class MixingManager : MonoBehaviour
     private void ExecuteTasting()
     {
         currentPhase = PotionPhase.Tasted; // フェーズを「試飲完了」に移行
-        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Brew);
+        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Taste);
 
 
         if (cachedIsSuccess)
@@ -463,8 +466,8 @@ public class MixingManager : MonoBehaviour
 
     public void ReuseLogSettings(RecipeDataStore.MixingLog log)
     {
-        ResetSelection();
-        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Brew);
+        ResetSelection(false);
+        
 
         selectedIngredient1 = log.ingredientA;
         selectedIngredient2 = log.ingredientB;
@@ -477,7 +480,7 @@ public class MixingManager : MonoBehaviour
     /// <summary>
     /// リセットボタン押下時
     /// </summary>
-    public void ResetSelection()
+    public void ResetSelection(bool playSE = true)
     {
         selectedIngredient1 = string.Empty;
         selectedIngredient2 = string.Empty;
@@ -487,7 +490,10 @@ public class MixingManager : MonoBehaviour
         cachedIngredient1 = string.Empty;
         cachedIngredient2 = string.Empty;
 
-        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Reset);
+        if (playSE && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Reset);
+        }
 
         if (potionPreviewImage != null)
         {

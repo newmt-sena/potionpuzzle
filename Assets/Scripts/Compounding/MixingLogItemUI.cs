@@ -15,7 +15,7 @@ public class MixingLogItemUI : MonoBehaviour
     [Serializable]
     public struct LogItemIcon
     {
-        public string ingredientName; // 素材名（例：「マンドラゴラ」）
+        public string ingredientName; // 素材名
         public Sprite iconSprite;     // ログ専用の画像
     }// 切り替える画像を格納する配列
 
@@ -63,12 +63,17 @@ public class MixingLogItemUI : MonoBehaviour
 
         // ★ Prefab自身についている Button コンポーネントを自動取得してクリックイベントを登録
         Button itemButton = GetComponent<Button>();
-        if (itemButton != null)
+        
         if (itemButton != null)
         {
             itemButton.onClick.RemoveAllListeners();
             itemButton.onClick.AddListener(() =>
             {
+                if (SoundManager.Instance != null)
+                {
+                    SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+                }
+
                 // シーン内の MixingManager を探して条件を復元
                 MixingManager manager = FindObjectOfType<MixingManager>();
                 if (manager != null)
@@ -77,10 +82,10 @@ public class MixingLogItemUI : MonoBehaviour
                 }
 
                 // ログウィンドウが開いていれば閉じる
-                MixingLogWindow window = GetComponentInParent<MixingLogWindow>();
+               MixingLogWindow window = GetComponentInParent<MixingLogWindow>();
                 if (window != null)
                 {
-                    window.CloseWindow();
+                    window.CloseWindow(false);
                 }
             });
         }

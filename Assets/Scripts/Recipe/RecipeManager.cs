@@ -67,8 +67,6 @@ public class RecipeManager : MonoBehaviour
 
     private void Start()
     {
-        SoundManager.Instance.PlayBGM(SoundManager.BGMType.Note);
-
         UpdateProgressDisplay();
 
         if (rowUI == null || optionData == null)
@@ -104,7 +102,7 @@ public class RecipeManager : MonoBehaviour
         InitializeTableOfContents();
 
         // ゲーム起動時は必ず「目次」を開いた状態にする
-        OpenTableOfContents();
+        OpenTableOfContents(false);
 
         // コールバック接続
         rowUI.SetOnDropdownChangedCallback(OnDropdownValueChanged);
@@ -151,6 +149,8 @@ public class RecipeManager : MonoBehaviour
     private void OnDropdownValueChanged()
     {
         if (isUpdatingUI) return;
+
+        SoundManager.Instance?.PlaySE(SoundManager.SEType.Note_Write);
 
         SaveCurrentInput();
 
@@ -322,6 +322,7 @@ public class RecipeManager : MonoBehaviour
         if (currentPageIndex < recipePages.Count - 1)
         {
             currentPageIndex++;
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
             UpdatePageDisplay();
         }
     }
@@ -333,10 +334,12 @@ public class RecipeManager : MonoBehaviour
         if (currentPageIndex > 0)
         {
             currentPageIndex--;
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
             UpdatePageDisplay();
         }
         else if (ingredientGuidePanel != null)
         {
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
             OpenIngredientGuide();
         }
     }
@@ -346,6 +349,7 @@ public class RecipeManager : MonoBehaviour
     /// </summary>
     public void OpenIngredientGuide()
     {
+        SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
         Debug.Log($"[TOC] OpenIngredientGuide called. tocPanel={(tocPanel != null)}, guide={(ingredientGuidePanel != null)}");
         SaveCurrentInput();
 
@@ -376,7 +380,7 @@ public class RecipeManager : MonoBehaviour
     {
         if (ingredientGuidePanel != null)
         {
-            ingredientGuidePanel.SetActive(false);
+           ingredientGuidePanel.SetActive(false);
         }
 
         JumpToPage(0);
@@ -389,6 +393,7 @@ public class RecipeManager : MonoBehaviour
     /// </summary>
     public void JumpToPage(int pageIndex)
     {
+        SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
         currentPageIndex = Mathf.Clamp(pageIndex, 0, recipePages.Count - 1);
 
         if (tocPanel != null)
@@ -490,12 +495,12 @@ public class RecipeManager : MonoBehaviour
         if (currentTocPageIndex < totalPages - 1)
         {
             currentTocPageIndex++;
-            Debug.Log($"[TOC] Incremented currentTocPageIndex to {currentTocPageIndex}");
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
             InitializeTableOfContents();
         }
         else
         {
-            Debug.Log("[TOC] Reached last TOC page -> calling OpenIngredientGuide()");
+            
             OpenIngredientGuide();
         }
     }
@@ -508,7 +513,7 @@ public class RecipeManager : MonoBehaviour
         if (currentTocPageIndex > 0)
         {
             currentTocPageIndex--;
-            Debug.Log($"[TOC] Decremented currentTocPageIndex to {currentTocPageIndex}");
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
             InitializeTableOfContents();
         }
     }
@@ -535,9 +540,12 @@ public class RecipeManager : MonoBehaviour
     /// <summary>
     /// 目次を開く（どの画面からでも呼べる）
     /// </summary>
-    public void OpenTableOfContents()
+    public void OpenTableOfContents(bool playSe = true)
     {
-        Debug.Log($"[TOC] OpenTableOfContents called (currentTocPageIndex={currentTocPageIndex})");
+        if (playSe)
+        {
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
+        }
         SaveCurrentInput();
 
         if (rowUI != null)
@@ -576,6 +584,7 @@ public class RecipeManager : MonoBehaviour
 
     private void CheckCurrentAnswerAuto()
     {
+       
         RecipeSlot currentPage = recipePages[currentPageIndex];
 
         if (currentPage.targetRecipe == null) return;
@@ -588,6 +597,9 @@ public class RecipeManager : MonoBehaviour
             currentPage.inputEffect))
         {
             currentPage.isConfirmed = true;
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.Stamp_Confirm);
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.Result_Success);
+
             rowUI.SetDropdownSprites(true);
 
             foreach (var p in recipePages)
@@ -635,6 +647,9 @@ public class RecipeManager : MonoBehaviour
             currentPage.inputEffect))
         {
             currentPage.isConfirmed = true;
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.Stamp_Confirm);
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.Result_Success);
+
             rowUI.SetInteractable(false);
             HideDropdownArrows(false);
             rowUI.SetDropdownSprites(true);

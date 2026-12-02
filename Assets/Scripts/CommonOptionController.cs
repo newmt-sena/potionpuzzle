@@ -18,6 +18,9 @@ public class CommonOptionController : MonoBehaviour
     [SerializeField] private bool isReturnToTitle = true; // trueならタイトルシーンへ、falseならアプリ終了
     [SerializeField] private string titleSceneName = "TitleScene";
 
+    private bool isInitialized = false;
+    private float lastSliderSeTime = -10f;
+
     private void Awake()
     {
         // ★ 起動した瞬間に確実にボタンのイベント登録を行う（Awakeを使うことで初回クリック漏れを防ぐ）
@@ -53,6 +56,7 @@ public class CommonOptionController : MonoBehaviour
         if (seSlider != null) seSlider.value = savedSe;
 
         ApplyVolume(savedBgm, savedSe);
+        isInitialized = true;
     }
 
     public void OpenOption()
@@ -68,7 +72,10 @@ public class CommonOptionController : MonoBehaviour
             }
         }
 
-        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Option); // または UI_Click
+        }
 
         Time.timeScale = 0f; // ポーズ
     }
@@ -80,7 +87,10 @@ public class CommonOptionController : MonoBehaviour
             optionPanel.SetActive(false);
         }
 
-        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Cancel);
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Cancel);
+        }
         Time.timeScale = 1f; // 再開
     }
 
@@ -96,6 +106,16 @@ public class CommonOptionController : MonoBehaviour
         PlayerPrefs.SetFloat("SE_Volume", value);
         PlayerPrefs.Save();
         ApplyVolume(bgmSlider != null ? bgmSlider.value : 1f, value);
+                
+    }
+
+    public void PlaySliderSe()
+    {
+        
+        if (isInitialized && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Slider);
+        }
     }
 
     private void ApplyVolume(float bgmVol, float seVol)
@@ -109,12 +129,21 @@ public class CommonOptionController : MonoBehaviour
 
     private void ReturnToTitle()
     {
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        }
         Time.timeScale = 1f;
         SceneManager.LoadScene(titleSceneName);
     }
 
     private void QuitGame()
     {
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        }
+
         Time.timeScale = 1f;
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;

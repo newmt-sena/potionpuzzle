@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Numerics;
 using TMPro;
 using UnityEngine;
 
@@ -41,15 +42,25 @@ public class MixingLogWindow : MonoBehaviour
         {
             buttonText.text = "ログを閉じる"; // または 「閉じる」など
         }
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_PageTurn); // 選択音なら UI_Select でもOK
+        }
     }
 
-    public void CloseWindow()
+    public void CloseWindow(bool playSE = true)
     {
         gameObject.SetActive(false);
 
         if (buttonText != null)
         {
             buttonText.text = "実験ログ"; // または 「ログを開く」など
+        }
+
+        if (playSE && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Cancel);
         }
     }
 

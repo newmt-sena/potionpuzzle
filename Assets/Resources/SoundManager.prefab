@@ -49,23 +49,53 @@ MonoBehaviour:
   bgmAudioSource: {fileID: 5543848035798244560}
   seAudioSource: {fileID: 483095536533992651}
   bgmList:
+  - type: 1
+    clip: {fileID: 8300000, guid: e3952d9da08f32d4cbd8baa9897c1b76, type: 3}
+  - type: 2
+    clip: {fileID: 8300000, guid: 3325f8aa29b4aed4da3b54d7c0d5b2f2, type: 3}
   - type: 3
-    clip: {fileID: 8300000, guid: 693b6d8028192b84c9c1dd5563be6a16, type: 3}
+    clip: {fileID: 8300000, guid: 1a297640b06e8fb45990767099760aaf, type: 3}
   - type: 4
-    clip: {fileID: 8300000, guid: d3f98be98df65db409180df7a5051373, type: 3}
+    clip: {fileID: 8300000, guid: 153c7464d7501514e947484a23883840, type: 3}
+  - type: 5
+    clip: {fileID: 8300000, guid: ffe76f65fe9a3a540831071b15438736, type: 3}
+  - type: 6
+    clip: {fileID: 8300000, guid: 76c0e417a90f9db479c0c2732416f4f2, type: 3}
+  - type: 7
+    clip: {fileID: 8300000, guid: 823ed978b954a054abe3876cc5561c29, type: 3}
   seList:
   - type: 1
-    clip: {fileID: 8300000, guid: 0c2d10126724f2c4c9623d276a61644a, type: 3}
+    clip: {fileID: 8300000, guid: 7c1ef92057950a545bad41c96c96e9ff, type: 3}
   - type: 2
-    clip: {fileID: 8300000, guid: 92aabfb3842b7974fa4090376efd68af, type: 3}
-  - type: 6
-    clip: {fileID: 8300000, guid: d41963f75acb5d146abdbbec4c6003a0, type: 3}
-  - type: 8
-    clip: {fileID: 8300000, guid: 8f188c7c8f40c5640a4953fb21a7e4ee, type: 3}
+    clip: {fileID: 8300000, guid: 80d283d7688d66c4f88b2f096289f0d6, type: 3}
+  - type: 3
+    clip: {fileID: 8300000, guid: 6ffd8f0c8cba47342b71532289706eab, type: 3}
   - type: 4
-    clip: {fileID: 8300000, guid: 270b67edf20518049abe24e4ff7866cb, type: 3}
+    clip: {fileID: 8300000, guid: c5b7d548ba552304f8f409816d3408ff, type: 3}
   - type: 5
-    clip: {fileID: 8300000, guid: 47b68de9593af55459cbcb5a751de23e, type: 3}
+    clip: {fileID: 8300000, guid: 0ba0498630f894342870fc2fbbaa2775, type: 3}
+  - type: 6
+    clip: {fileID: 8300000, guid: 454294975a6d652488d20b99fcc0343f, type: 3}
+  - type: 7
+    clip: {fileID: 8300000, guid: 3f702d060c054d24a8bbf90cfb733c31, type: 3}
+  - type: 8
+    clip: {fileID: 8300000, guid: 6c60addaf8f1b764a94ca33fe5a27c0d, type: 3}
+  - type: 9
+    clip: {fileID: 8300000, guid: fd4f0cacb6f8475488259258c95bf609, type: 3}
+  - type: 10
+    clip: {fileID: 8300000, guid: 30e95f47be232d6468759b4aa5c4db34, type: 3}
+  - type: 11
+    clip: {fileID: 8300000, guid: de34f00623858d84ebfdedb13bc3b9e0, type: 3}
+  - type: 17
+    clip: {fileID: 8300000, guid: 9071777bd17f29a4fb45660be4ee3c8e, type: 3}
+  - type: 19
+    clip: {fileID: 8300000, guid: 6914efdf25d203d4aaa35657635cf40e, type: 3}
+  - type: 19
+    clip: {fileID: 8300000, guid: 6914efdf25d203d4aaa35657635cf40e, type: 3}
+  - type: 20
+    clip: {fileID: 8300000, guid: 3f34f53272d9e8549b6a70fc58b2eaf9, type: 3}
+  - type: 24
+    clip: {fileID: 8300000, guid: 2c9b991bba49a244e9b858eda443ec49, type: 3}
 --- !u!82 &5543848035798244560
 AudioSource:
   m_ObjectHideFlags: 0
@@ -78,13 +108,13 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 128
+  Priority: 0
   DopplerLevel: 1
   MinDistance: 1
   MaxDistance: 500

@@ -12,7 +12,7 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private Image backgroundImage; // 背景を表示するUI Image
 
 
-
+    
     [Header("共有エモートのマスターリスト")]
     [SerializeField] private Sprite[] sharedEmoteSprites;
 
@@ -103,7 +103,32 @@ public class DialogueManager : MonoBehaviour
     
     void Start()
     {
-        SoundManager.Instance.StopBGM();
+        // GameFlowManager の状態に応じて使用する会話データとBGMを切り替え
+        if (GameFlowManager.Instance != null)
+        {
+            switch (GameFlowManager.Instance.CurrentDialogueMode)
+            {
+                case GameFlowManager.DialogueMode.Interlude:
+                    activeDialogueEvents = interludeDialogueEvents;
+                    SoundManager.Instance.PlayBGM(SoundManager.BGMType.Interlude);
+                    break;
+
+                case GameFlowManager.DialogueMode.Ending:
+                    activeDialogueEvents = endingDialogueEvents;
+                    SoundManager.Instance.PlayBGM(SoundManager.BGMType.Ending);
+                    break;
+
+                default:
+                    activeDialogueEvents = introDialogueEvents;
+                    SoundManager.Instance.PlayBGM(SoundManager.BGMType.Intro);
+                    break;
+            }
+        }
+        else
+        {
+            activeDialogueEvents = introDialogueEvents;
+            SoundManager.Instance.PlayBGM(SoundManager.BGMType.Intro);
+        }
         dialogueUI.SetActive(false);
         StartDialogue();
 
@@ -203,6 +228,7 @@ public class DialogueManager : MonoBehaviour
 
         isTyping = true;
         dialogueText.text = "";
+        
 
         if (nextArrow != null) nextArrow.gameObject.SetActive(false);
 
@@ -281,6 +307,7 @@ public class DialogueManager : MonoBehaviour
 
                 if (currentDialogueIndex < activeDialogueEvents.Length)
                 {
+                    
                     StartCoroutine(TypeSentence(activeDialogueEvents[currentDialogueIndex].sentences[currentSentenceIndex]));
                     UpdateCharacterImage();
                 }
@@ -349,11 +376,12 @@ public class DialogueManager : MonoBehaviour
         GameFlowManager.Instance.OnDialogueFinished();
     }
 
+    private Sprite lastPopupSprite = null; // ★ 直前に表示していたポップアップ画像
+
     void UpdateItemPopup()
     {
         if (itemPopupPanel == null || itemPopupImage == null) return;
 
-        // 現在のインデックスに対応するアイテム画像があるかチェック
         Sprite itemSprite = null;
         if (currentDialogueIndex < activeDialogueEvents.Length &&
             currentSentenceIndex < activeDialogueEvents[currentDialogueIndex].popupItemSprites.Length)
@@ -363,14 +391,20 @@ public class DialogueManager : MonoBehaviour
 
         if (itemSprite != null)
         {
+            // ★ 前の行と違う画像（または閉じていた状態から新しく出たとき）だけSEを鳴らす
+            if (lastPopupSprite != itemSprite && SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Select);
+            }
+
             itemPopupImage.sprite = itemSprite;
             itemPopupPanel.SetActive(true);
-
-      
+            lastPopupSprite = itemSprite;
         }
         else
         {
             itemPopupPanel.SetActive(false);
+            lastPopupSprite = null; // ★ 非表示になったらリセット
         }
     }
 
@@ -478,6 +512,7 @@ public class DialogueManager : MonoBehaviour
             }
         }
         Debug.Log($"オートモード: {isAutoMode}");
+        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
     }
 
     /// <summary>
@@ -523,6 +558,7 @@ public class DialogueManager : MonoBehaviour
             }
         }
         Debug.Log($"スキップモード: {isSkipMode}");
+        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
     }
 
     /// <summary>
@@ -545,7 +581,13 @@ public class DialogueManager : MonoBehaviour
     /// </summary>
     public void OpenLogPanel()
     {
+        
         if (logPanel == null || logItemPrefab == null || logContentContainer == null) return;
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_PageTurn);
+        }
 
         // 既存のログ要素をクリア
         foreach (Transform child in logContentContainer)
@@ -574,6 +616,10 @@ public class DialogueManager : MonoBehaviour
     /// </summary>
     public void CloseLogPanel()
     {
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Cancel);
+        }
         if (logPanel != null)
         {
             logPanel.SetActive(false);

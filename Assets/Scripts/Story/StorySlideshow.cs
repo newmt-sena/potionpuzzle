@@ -48,13 +48,15 @@ public class StorySlideshow : MonoBehaviour
     private void Start()
     {
         if (GameFlowManager.Instance != null &&
-            GameFlowManager.Instance.CurrentStoryMode == GameFlowManager.StoryMode.Ending)
+        GameFlowManager.Instance.CurrentStoryMode == GameFlowManager.StoryMode.Ending)
         {
             activeSlides = endingSlides;
+            SoundManager.Instance.PlayBGM(SoundManager.BGMType.Epilogue);
         }
         else
         {
             activeSlides = openingSlides;
+            SoundManager.Instance.PlayBGM(SoundManager.BGMType.Opening);
         }
 
         if (activeSlides == null || activeSlides.Length == 0)
@@ -102,12 +104,14 @@ public class StorySlideshow : MonoBehaviour
         if (currentLineIndex + 1 < lineCount)
         {
             currentLineIndex++;
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
             ApplyCurrentSlideAndLine();
         }
         else
         {
             // ŽŸ‚ÌƒXƒ`ƒ‹‚Öi‚Þ
             currentSlideIndex++;
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_PageTurn);
             currentLineIndex = 0;
 
             if (currentSlideIndex < activeSlides.Length)
@@ -192,6 +196,7 @@ public class StorySlideshow : MonoBehaviour
 
     private void CompleteCurrentLineImmediately()
     {
+        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
         StopTypingRoutine();
 
         if (storyText != null)
@@ -238,6 +243,8 @@ public class StorySlideshow : MonoBehaviour
 
     private void FinishStory()
     {
+        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+
         if (isFinished) return;
         isFinished = true;
 

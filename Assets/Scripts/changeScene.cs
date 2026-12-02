@@ -19,11 +19,12 @@ public class changeScene : MonoBehaviour
         {
             // 遷移直前に全入力状態（ドロップダウンの選択）を保存
             recipeManager.SaveAllPagesDataForSceneChange();
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_BookClose);
             Debug.Log("RecipeManager を自動検出して保存処理を実行しました。");
         }
         else
         {
-            // 調合画面など RecipeManager が存在しないシーンから戻る場合はここが通る（問題なし）
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_BookOpen);
             Debug.Log("RecipeManager が見つからないため、保存処理をスキップしてシーン遷移します。");
         }
 

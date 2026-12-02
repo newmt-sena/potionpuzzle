@@ -9,11 +9,16 @@ public class TitleSceneController : MonoBehaviour
 
     private void Start()
     {
+        SoundManager.Instance.PlayBGM(SoundManager.BGMType.Title);
+        
+
         if (newGameButton != null)
         {
+           
             newGameButton.onClick.RemoveAllListeners();
             newGameButton.onClick.AddListener(() =>
             {
+                SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
                 if (GameFlowManager.Instance != null)
                 {
                     GameFlowManager.Instance.StartNewGame();
@@ -24,9 +29,10 @@ public class TitleSceneController : MonoBehaviour
         if (continueButton != null)
         {
             continueButton.onClick.RemoveAllListeners();
-            GameFlowManager.Instance.CanContinueGame();
+            continueButton.interactable = GameFlowManager.Instance != null && GameFlowManager.Instance.CanContinueGame();
             continueButton.onClick.AddListener(() =>
             {
+                SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
                 if (GameFlowManager.Instance != null)
                 {
                     GameFlowManager.Instance.ContinueGame();
@@ -39,6 +45,7 @@ public class TitleSceneController : MonoBehaviour
             quitButton.onClick.RemoveAllListeners();
             quitButton.onClick.AddListener(() =>
             {
+                SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
                 if (GameFlowManager.Instance != null)
                 {
                     GameFlowManager.Instance.QuitGame();
