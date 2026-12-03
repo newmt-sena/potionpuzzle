@@ -32,13 +32,27 @@ public class RecipeRowUI : MonoBehaviour
 
     private bool isInitializing = false; // 初期化中の自動判定発火を防ぐフラグ
 
+    private Action<string> onDropdownItemChangedCallback;
+
+    public void SetOnDropdownItemChangedCallback(Action<string> callback)
+    {
+        onDropdownItemChangedCallback = callback;
+    }
+
+    private void OnDropdownChanged(string changedKey = "")
+    {
+        if (isInitializing) return;
+        onDropdownChangedCallback?.Invoke();
+        onDropdownItemChangedCallback?.Invoke(changedKey);
+    }
+
     private void Awake()
     {
-        ingredientADropdown?.onValueChanged.AddListener(_ => OnDropdownChanged());
-        ingredientBDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged());
-        colorDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged());
-        scentDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged());
-        effectDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged()); // ★ 効能の変更監視
+        ingredientADropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("ingredientA"));
+        ingredientBDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("ingredientB"));
+        colorDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("Color"));
+        scentDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("Scene")); // ※ ステップ名に合わせて "Scent" などに統一してもOKです
+        effectDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("Effect"));
     }
 
     /// <summary>

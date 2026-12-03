@@ -179,7 +179,13 @@ public class MixingManager : MonoBehaviour
             selectedIngredient2 = name;
         }
 
-        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Pick);
+        // 例：2つとも素材が選ばれたタイミングで次のステップ（温度設定など）へ進める場合
+        if (!string.IsNullOrEmpty(selectedIngredient1) && !string.IsNullOrEmpty(selectedIngredient2))
+        {
+            TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.SelectIngredient);
+        }
+
+        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Drop);
         UpdateUI();
     }
 
@@ -187,6 +193,7 @@ public class MixingManager : MonoBehaviour
     {
         if (slot1Text != null) 
             slot1Text.text = string.IsNullOrEmpty(selectedIngredient1) ? "素材1" : selectedIngredient1;
+        
 
         if (slot1Image != null)
         {
@@ -198,6 +205,7 @@ public class MixingManager : MonoBehaviour
 
         if (slot2Text != null)
             slot2Text.text = string.IsNullOrEmpty(selectedIngredient2) ? "素材2" : selectedIngredient2;
+       
 
         if (slot2Image != null)
         {
@@ -252,15 +260,26 @@ public class MixingManager : MonoBehaviour
 
     public void SetTemperature(int tempIndex)
     {
-        SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Heat);
         if (currentPhase != PotionPhase.Inputting) return; // 選択中以外は温度変更不可
 
-        currentTemp = (MixingResultDatabase.Temperature)tempIndex;
+        MixingResultDatabase.Temperature nextTemp = (MixingResultDatabase.Temperature)tempIndex;
+
+        // すでに同じ温度が選択されている場合は何もしない（連打SE防止）
+        if (currentTemp == nextTemp) return;
+
+        currentTemp = nextTemp;
         UpdateTemperatureUI();
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Heat);
+        }
     }
 
     private void UpdateTemperatureUI()
     {
+        TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.SetTemperature);
+
         bool isCold = (currentTemp == MixingResultDatabase.Temperature.Cold);
         bool isNormal = (currentTemp == MixingResultDatabase.Temperature.Normal);
         bool isHot = (currentTemp == MixingResultDatabase.Temperature.Hot);
@@ -297,7 +316,7 @@ public class MixingManager : MonoBehaviour
                 break;
         }
 
-        if (targetImage != null)
+        if (targetImage != null && sprites != null && currentIndex >= 0 && currentIndex < sprites.Length && sprites[currentIndex] != null)
         {
             targetImage.sprite = sprites[currentIndex];
         }
@@ -311,10 +330,12 @@ public class MixingManager : MonoBehaviour
     {
         if (currentPhase == PotionPhase.Inputting)
         {
+            TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.BrewPotion);
             ExecuteMixing(); // 1段階目：調合実行（色と香り）
         }
         else if (currentPhase == PotionPhase.Mixed)
         {
+            TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.TastePotion);
             ExecuteTasting(); // 2段階目：試飲実行（味と効果、助手のドット絵連動用）
         }
     }

@@ -7,6 +7,11 @@ public class changeScene : MonoBehaviour
 {
     [SerializeField] private string targetSceneName; // 遷移先のシーン名
 
+    [Header("チュートリアル連携（任意）")]
+    [SerializeField] private bool completeTutorialStepOnClick = false;
+    [SerializeField] private TutorialManager.TutorialStep completedStep = TutorialManager.TutorialStep.OpenNotebook;
+    [SerializeField] private TutorialManager.TutorialStep nextStep = TutorialManager.TutorialStep.ConfirmRecipe;
+
     /// <summary>
     /// ボタンの OnClick イベントに登録する関数
     /// </summary>
@@ -28,6 +33,13 @@ public class changeScene : MonoBehaviour
             Debug.Log("RecipeManager が見つからないため、保存処理をスキップしてシーン遷移します。");
         }
 
+        // ★ シーン遷移と同時にチュートリアルステップを進める場合
+        if (completeTutorialStepOnClick && GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.AdvanceTutorialStep(completedStep, nextStep);
+        }
+
+        Debug.Log($"[TutorialCheck] Before LoadScene: step={GameFlowManager.Instance?.CurrentTutorialStep}");
         // シーン遷移を実行
         SceneManager.LoadScene(targetSceneName);
     }

@@ -107,6 +107,8 @@ public class DialogueManagerEditor : Editor
         {
             EditorGUI.indentLevel++;
             DrawProperty("autoPlayDelay");
+            DrawProperty("autoToggle"); // Åö í«â¡
+            DrawProperty("skipToggle"); // Åö í«â¡
             DrawProperty("toggleGroup");
             DrawProperty("logPanel");
             DrawProperty("logContentContainer");

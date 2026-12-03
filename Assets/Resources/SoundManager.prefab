@@ -85,16 +85,28 @@ MonoBehaviour:
   - type: 10
     clip: {fileID: 8300000, guid: 30e95f47be232d6468759b4aa5c4db34, type: 3}
   - type: 11
-    clip: {fileID: 8300000, guid: de34f00623858d84ebfdedb13bc3b9e0, type: 3}
-  - type: 17
+    clip: {fileID: 8300000, guid: e17aa67612df9374286eff46820774a4, type: 3}
+  - type: 12
+    clip: {fileID: 8300000, guid: 294a32fb2357e5f4fbf29d7ff07c60fe, type: 3}
+  - type: 13
+    clip: {fileID: 8300000, guid: 4dfeda8974bb6f64f8c97b37539f509c, type: 3}
+  - type: 14
+    clip: {fileID: 8300000, guid: f1520385b1d624a43a3c0e39168e5ba0, type: 3}
+  - type: 15
+    clip: {fileID: 8300000, guid: 2c0272872b2d7e046a1984d795a72b51, type: 3}
+  - type: 16
     clip: {fileID: 8300000, guid: 9071777bd17f29a4fb45660be4ee3c8e, type: 3}
-  - type: 19
+  - type: 17
+    clip: {fileID: 8300000, guid: 1d7e5a2959370c84c85f958577637169, type: 3}
+  - type: 18
     clip: {fileID: 8300000, guid: 6914efdf25d203d4aaa35657635cf40e, type: 3}
   - type: 19
-    clip: {fileID: 8300000, guid: 6914efdf25d203d4aaa35657635cf40e, type: 3}
-  - type: 20
     clip: {fileID: 8300000, guid: 3f34f53272d9e8549b6a70fc58b2eaf9, type: 3}
-  - type: 24
+  - type: 20
+    clip: {fileID: 8300000, guid: d7680996fee26c24fa77c7c71a4601d2, type: 3}
+  - type: 21
+    clip: {fileID: 8300000, guid: 07885ea01927f064e9a7eb0e35bea384, type: 3}
+  - type: 22
     clip: {fileID: 8300000, guid: 2c9b991bba49a244e9b858eda443ec49, type: 3}
 --- !u!82 &5543848035798244560
 AudioSource:
@@ -107,14 +119,14 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 0.7
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 0
+  Priority: 50
   DopplerLevel: 1
   MinDistance: 1
   MaxDistance: 500
@@ -210,7 +222,7 @@ AudioSource:
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 128
+  Priority: 20
   DopplerLevel: 1
   MinDistance: 1
   MaxDistance: 500
@@ -278,7 +290,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
+      value: 0
       inSlope: 0
       outSlope: 0
       tangentMode: 0

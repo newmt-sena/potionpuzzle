@@ -19,7 +19,7 @@ public class CommonOptionController : MonoBehaviour
     [SerializeField] private string titleSceneName = "TitleScene";
 
     private bool isInitialized = false;
-    private float lastSliderSeTime = -10f;
+    
 
     private void Awake()
     {

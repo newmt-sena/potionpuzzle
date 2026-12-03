@@ -79,6 +79,13 @@ public class StorySlideshow : MonoBehaviour
         {
             Advance();
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (Input.GetKeyDown(KeyCode.F11))
+        {
+            DebugSkipAllSlides();
+        }
+#endif
     }
 
     /// <summary>
@@ -256,4 +263,17 @@ public class StorySlideshow : MonoBehaviour
             GameFlowManager.Instance.OnStoryFinished();
         }
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    /// <summary>
+    /// デバッグ用：現在の紙芝居スライドを即座に終了して次へ進む
+    /// </summary>
+    public void DebugSkipAllSlides()
+    {
+        if (isFinished) return;
+
+        Debug.Log("[Debug] 紙芝居を完全スキップします。");
+        FinishStory();
+    }
+#endif
 }

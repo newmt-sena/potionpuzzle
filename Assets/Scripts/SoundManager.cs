@@ -42,7 +42,6 @@ public class SoundManager : MonoBehaviour
         // ==========================================
         // 調合・アクション系
         // ==========================================
-        Mix_Pick,       // 素材をつかむ・取り出す
         Mix_Drop,       // 鍋・フラスコへ素材を投入（ポチャン／粉）
         Mix_Heat,       // 火加減・加熱・点火
         Mix_Stir,       // 調合中・煮出し・沸騰／攪拌
@@ -56,7 +55,6 @@ public class SoundManager : MonoBehaviour
         // ==========================================
         Result_Success, // 調合成功・レシピ特定成功など
         Result_Fail,    // 調合失敗・ハズレ・ショックなど
-        Result_Flash,   // ひらめき（EDのアイデア思いつき等）
         Stamp_Confirm,  // ハンコ押下
         Note_Write,     //ドロップダウンのクリック時
 
@@ -301,7 +299,7 @@ public class SoundManager : MonoBehaviour
             return;
         }
 
-        Debug.Log($"PlaySE: {type}");
+        
         SetupDefaultAudioSources();
         seAudioSource.PlayOneShot(entry.clip);
     }

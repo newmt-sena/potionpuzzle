@@ -31,7 +31,8 @@ public class GameFlowManager : MonoBehaviour
     //[Header("現在の進行状態")]
     public StoryMode CurrentStoryMode { get; private set; } = StoryMode.Opening;
     public DialogueMode CurrentDialogueMode { get; private set; } = DialogueMode.Intro;
-
+    public TutorialManager.TutorialStep CurrentTutorialStep { get; private set; }
+    = TutorialManager.TutorialStep.SelectIngredient;
 
     public bool HasReachedMainLoop { get; private set; } = false;
     public bool HasSeenTutorial { get; set; } = false;
@@ -196,6 +197,31 @@ public class GameFlowManager : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene(dialogueSceneName);
     }
+
+    /// <summary>
+    /// チュートリアル関連
+    /// <summary> 
+    public void AdvanceTutorialStep(TutorialManager.TutorialStep completedStep, TutorialManager.TutorialStep nextStep)
+    {
+        if (HasSeenTutorial) return;
+
+        // 期待しているステップが完了したときだけ進める（順序ズレ防止）
+        if (CurrentTutorialStep == completedStep)
+        {
+            CurrentTutorialStep = nextStep;
+            if (CurrentTutorialStep == TutorialManager.TutorialStep.Completed)
+            {
+                HasSeenTutorial = true;
+            }
+        }
+    }
+
+    public void ResetTutorial()
+    {
+        HasSeenTutorial = false;
+        CurrentTutorialStep = TutorialManager.TutorialStep.SelectIngredient;
+    }
+
 
     /// <summary>
     /// ゲームを終了する

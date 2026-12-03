@@ -64,6 +64,8 @@ public class DialogueManager : MonoBehaviour
 
     [Header("オート・スキップ設定")]
     [SerializeField] private float autoPlayDelay = 1.5f; // オート時のセリフ読み終わり待機時間
+    [SerializeField] private Toggle autoToggle; 
+    [SerializeField] private Toggle skipToggle; 
     private bool isAutoMode = false;
     private bool isSkipMode = false;
     private Coroutine autoPlayCoroutine;
@@ -160,6 +162,13 @@ public class DialogueManager : MonoBehaviour
         {
             NextSentence();
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (Input.GetKeyDown(KeyCode.F8))
+        {
+            DebugSkipAllDialogue();
+        }
+#endif
 
     }
 
@@ -494,9 +503,14 @@ public class DialogueManager : MonoBehaviour
     public void ToggleAutoMode(bool isOn)
     {
         isAutoMode = isOn;
+
         if (isAutoMode)
         {
             isSkipMode = false;
+            if (skipToggle != null)
+            {
+                skipToggle.SetIsOnWithoutNotify(false);
+            }
 
             if (!isTyping && dialogueUI != null && dialogueUI.activeSelf)
             {
@@ -505,14 +519,14 @@ public class DialogueManager : MonoBehaviour
         }
         else
         {
-            if (autoPlayCoroutine != null)
-            {
-                StopCoroutine(autoPlayCoroutine);
-                autoPlayCoroutine = null;
-            }
+            StopAutoWait();
         }
+
         Debug.Log($"オートモード: {isAutoMode}");
-        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        }
     }
 
     /// <summary>
@@ -545,20 +559,46 @@ public class DialogueManager : MonoBehaviour
     /// </summary>
     public void ToggleSkipMode(bool isOn)
     {
-        isSkipMode = isOn;
+       isSkipMode = isOn;
 
         if (isSkipMode)
         {
             isAutoMode = false;
-
-            if (autoPlayCoroutine != null)
+            if (autoToggle != null)
             {
-                StopCoroutine(autoPlayCoroutine);
-                autoPlayCoroutine = null;
+                autoToggle.SetIsOnWithoutNotify(false);
+            }
+
+            StopAutoWait();
+
+            if (isTyping && activeDialogueEvents != null &&
+                currentDialogueIndex >= 0 && currentDialogueIndex < activeDialogueEvents.Length)
+            {
+                var ev = activeDialogueEvents[currentDialogueIndex];
+                if (ev.sentences != null && currentSentenceIndex >= 0 && currentSentenceIndex < ev.sentences.Length)
+                {
+                    StopAllCoroutines();
+                    autoPlayCoroutine = null;
+
+                    if (dialogueText != null)
+                    {
+                        dialogueText.text = ev.sentences[currentSentenceIndex].Replace("\\n", "\n");
+                    }
+
+                    isTyping = false;
+                    if (nextArrow != null)
+                    {
+                        nextArrow.gameObject.SetActive(true);
+                    }
+                }
             }
         }
+
         Debug.Log($"スキップモード: {isSkipMode}");
-        SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        }
     }
 
     /// <summary>
@@ -626,4 +666,27 @@ public class DialogueManager : MonoBehaviour
         }
         Time.timeScale = 1f; // 時間再開
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    /// <summary>
+    /// デバッグ用：現在の会話イベントを即座に終了して次へ進む
+    /// </summary>
+    public void DebugSkipAllDialogue()
+    {
+        StopAllCoroutines();
+        autoPlayCoroutine = null;
+        isTyping = false;
+        isAutoMode = false;
+        isSkipMode = false;
+        Time.timeScale = 1f;
+
+        if (logPanel != null)
+        {
+            logPanel.SetActive(false);
+        }
+
+        Debug.Log("[Debug] 会話を完全スキップします。");
+        CloseDialogue();
+    }
+#endif
 }

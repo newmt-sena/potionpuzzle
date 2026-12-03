@@ -106,6 +106,7 @@ public class RecipeManager : MonoBehaviour
 
         // コールバック接続
         rowUI.SetOnDropdownChangedCallback(OnDropdownValueChanged);
+        rowUI.SetOnDropdownItemChangedCallback(HandleTutorialDropdownChanged);
     }
 
     /// <summary>
@@ -172,6 +173,8 @@ public class RecipeManager : MonoBehaviour
         {
             CheckCurrentAnswerAuto();
         }
+
+       
     }
 
     /// <summary>
@@ -249,6 +252,19 @@ public class RecipeManager : MonoBehaviour
         finally
         {
             isUpdatingUI = false;
+        }
+
+        if (GameFlowManager.Instance != null &&
+     !GameFlowManager.Instance.HasSeenTutorial &&
+     GameFlowManager.Instance.CurrentTutorialStep == TutorialManager.TutorialStep.ConfirmRecipe)
+        {
+            TutorialManager.Instance?.CompleteStep(
+                TutorialManager.TutorialStep.ConfirmRecipe,
+                TutorialManager.TutorialStep.ingredientA);
+        }
+        else
+        {
+            TutorialManager.Instance?.RefreshArrows();
         }
     }
 
@@ -339,8 +355,61 @@ public class RecipeManager : MonoBehaviour
         }
         else if (ingredientGuidePanel != null)
         {
-            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
             OpenIngredientGuide();
+        }
+    }
+
+    private void HandleTutorialDropdownChanged(string changedKey)
+    {
+        var gfm = GameFlowManager.Instance;
+        if (gfm == null || gfm.HasSeenTutorial) return;
+
+        switch (gfm.CurrentTutorialStep)
+        {
+            case TutorialManager.TutorialStep.ingredientA:
+                if (changedKey == "ingredientA")
+                {
+                    TutorialManager.Instance?.CompleteStep(
+                        TutorialManager.TutorialStep.ingredientA,
+                        TutorialManager.TutorialStep.ingredientB);
+                }
+                break;
+
+            case TutorialManager.TutorialStep.ingredientB:
+                if (changedKey == "ingredientB")
+                {
+                    TutorialManager.Instance?.CompleteStep(
+                        TutorialManager.TutorialStep.ingredientB,
+                        TutorialManager.TutorialStep.Color);
+                }
+                break;
+
+            case TutorialManager.TutorialStep.Color:
+                if (changedKey == "Color")
+                {
+                    TutorialManager.Instance?.CompleteStep(
+                        TutorialManager.TutorialStep.Color,
+                        TutorialManager.TutorialStep.Scene);
+                }
+                break;
+
+            case TutorialManager.TutorialStep.Scene:
+                if (changedKey == "Scene")
+                {
+                    TutorialManager.Instance?.CompleteStep(
+                        TutorialManager.TutorialStep.Scene,
+                        TutorialManager.TutorialStep.Effect);
+                }
+                break;
+
+            case TutorialManager.TutorialStep.Effect:
+                if (changedKey == "Effect")
+                {
+                    TutorialManager.Instance?.CompleteStep(
+                        TutorialManager.TutorialStep.Effect,
+                        TutorialManager.TutorialStep.ConfirmRecipe);
+                }
+                break;
         }
     }
 
@@ -412,6 +481,7 @@ public class RecipeManager : MonoBehaviour
         }
 
         UpdatePageDisplay();
+        TutorialManager.Instance?.RefreshArrows();
     }
 
     public List<RecipeSlot> GetRecipePages()
@@ -566,7 +636,9 @@ public class RecipeManager : MonoBehaviour
 
         BringFixedButtonsToFront();
         InitializeTableOfContents();
+        TutorialManager.Instance?.RefreshArrows();
     }
+
 
 
     private void BringFixedButtonsToFront()
@@ -666,6 +738,11 @@ public class RecipeManager : MonoBehaviour
 
             CheckProgressionAfterConfirm();
         }
+
+        TutorialManager.Instance?.CompleteStep(
+         TutorialManager.TutorialStep.ConfirmRecipe,
+         TutorialManager.TutorialStep.Completed
+        );
     }
 
     private void CleanUpConfirmedInputs(RecipeSlot page)

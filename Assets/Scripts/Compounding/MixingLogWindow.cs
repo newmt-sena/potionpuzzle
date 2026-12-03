@@ -45,7 +45,7 @@ public class MixingLogWindow : MonoBehaviour
 
         if (SoundManager.Instance != null)
         {
-            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_PageTurn); // ‘I‘ð‰¹‚È‚ç UI_Select ‚Å‚àOK
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_BookOpen); // ‘I‘ð‰¹‚È‚ç UI_Select ‚Å‚àOK
         }
     }
 
