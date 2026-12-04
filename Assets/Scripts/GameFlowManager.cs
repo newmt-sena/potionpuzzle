@@ -32,7 +32,7 @@ public class GameFlowManager : MonoBehaviour
     public StoryMode CurrentStoryMode { get; private set; } = StoryMode.Opening;
     public DialogueMode CurrentDialogueMode { get; private set; } = DialogueMode.Intro;
     public TutorialManager.TutorialStep CurrentTutorialStep { get; private set; }
-    = TutorialManager.TutorialStep.SelectIngredient;
+    = TutorialManager.TutorialStep.SelectIngredientA;
 
     public bool HasReachedMainLoop { get; private set; } = false;
     public bool HasSeenTutorial { get; set; } = false;
@@ -219,7 +219,7 @@ public class GameFlowManager : MonoBehaviour
     public void ResetTutorial()
     {
         HasSeenTutorial = false;
-        CurrentTutorialStep = TutorialManager.TutorialStep.SelectIngredient;
+        CurrentTutorialStep = TutorialManager.TutorialStep.SelectIngredientA;
     }
 
 

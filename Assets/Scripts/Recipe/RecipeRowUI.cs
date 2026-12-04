@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
+
 
 public class RecipeRowUI : MonoBehaviour
 {
@@ -53,6 +55,12 @@ public class RecipeRowUI : MonoBehaviour
         colorDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("Color"));
         scentDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("Scene")); // ※ ステップ名に合わせて "Scent" などに統一してもOKです
         effectDropdown?.onValueChanged.AddListener(_ => OnDropdownChanged("Effect"));
+
+        RegisterOpenSE(ingredientADropdown);
+        RegisterOpenSE(ingredientBDropdown);
+        RegisterOpenSE(colorDropdown);
+        RegisterOpenSE(scentDropdown);
+        RegisterOpenSE(effectDropdown);
     }
 
     /// <summary>
@@ -287,5 +295,33 @@ public class RecipeRowUI : MonoBehaviour
         if (ingredientBDropdown != null) ingredientBDropdown.interactable = interactable;
         if (colorDropdown != null) colorDropdown.interactable = interactable;
         if (scentDropdown != null) scentDropdown.interactable = interactable;
+    }
+
+    private void RegisterOpenSE(TMP_Dropdown dropdown)
+    {
+        if (dropdown == null) return;
+        if (dropdown.GetComponent<DropdownOpenSE>() == null)
+        {
+            dropdown.gameObject.AddComponent<DropdownOpenSE>();
+        }
+    }
+
+    // ドロップダウンがクリックされて開かれたときにSEを鳴らす補助コンポーネント
+    public class DropdownOpenSE : MonoBehaviour, IPointerClickHandler
+    {
+        private TMP_Dropdown dropdown;
+
+        private void Awake()
+        {
+            dropdown = GetComponent<TMP_Dropdown>();
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            // 操作不可（確定後ロック中など）のときは鳴らさない
+            if (dropdown != null && !dropdown.IsInteractable()) return;
+
+            SoundManager.Instance?.PlaySE(SoundManager.SEType.UI_PageTurn);
+        }
     }
 }

@@ -180,9 +180,17 @@ public class MixingManager : MonoBehaviour
         }
 
         // 例：2つとも素材が選ばれたタイミングで次のステップ（温度設定など）へ進める場合
-        if (!string.IsNullOrEmpty(selectedIngredient1) && !string.IsNullOrEmpty(selectedIngredient2))
+        if (!string.IsNullOrEmpty(selectedIngredient1) && string.IsNullOrEmpty(selectedIngredient2))
         {
-            TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.SelectIngredient);
+            TutorialManager.Instance?.CompleteStep(
+                TutorialManager.TutorialStep.SelectIngredientA,
+                TutorialManager.TutorialStep.SelectIngredientB);
+        }
+        else if (!string.IsNullOrEmpty(selectedIngredient1) && !string.IsNullOrEmpty(selectedIngredient2))
+        {
+            TutorialManager.Instance?.CompleteStep(
+                TutorialManager.TutorialStep.SelectIngredientB,
+                TutorialManager.TutorialStep.SetTemperature);
         }
 
         SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Drop);
@@ -274,6 +282,10 @@ public class MixingManager : MonoBehaviour
         {
             SoundManager.Instance.PlaySE(SoundManager.SEType.Mix_Heat);
         }
+
+        TutorialManager.Instance?.CompleteStep(
+            TutorialManager.TutorialStep.SetTemperature,
+             TutorialManager.TutorialStep.BrewPotion);
     }
 
     private void UpdateTemperatureUI()
@@ -328,15 +340,21 @@ public class MixingManager : MonoBehaviour
     /// </summary>
     private void OnActionButtonClicked()
     {
+        Debug.Log($"[TasteCheck] phase={currentPhase}, step={GameFlowManager.Instance?.CurrentTutorialStep}");
+
         if (currentPhase == PotionPhase.Inputting)
         {
-            TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.BrewPotion);
-            ExecuteMixing(); // 1段階目：調合実行（色と香り）
+            TutorialManager.Instance?.CompleteStep(
+                TutorialManager.TutorialStep.BrewPotion,
+                TutorialManager.TutorialStep.TastePotion);
+            ExecuteMixing();
         }
         else if (currentPhase == PotionPhase.Mixed)
         {
-            TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.TastePotion);
-            ExecuteTasting(); // 2段階目：試飲実行（味と効果、助手のドット絵連動用）
+            TutorialManager.Instance?.CompleteStep(
+                TutorialManager.TutorialStep.TastePotion,
+                TutorialManager.TutorialStep.CheckTasteResult);
+            ExecuteTasting();
         }
     }
 

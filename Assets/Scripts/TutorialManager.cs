@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,17 +10,24 @@ public class TutorialManager : MonoBehaviour
     // チュートリアルの手順（ゲームの実際の操作順に合わせて増減してください）
     public enum TutorialStep
     {
-        SelectIngredient = 0, // 例：素材を選ぶ
-        SetTemperature = 1, // 例：温度を設定する
-        BrewPotion = 2, // 例：調合（または試飲）ボタンを押す
-        TastePotion = 3,
-        OpenNotebook = 4, // 例：手帳を開く
-        ConfirmRecipe = 5, // 例：推理して確定する
-        ingredientA = 6,
-        ingredientB = 7,
-        Color= 8,
-        Scene= 9,
-        Effect= 10,
+        // --- 調合パート ---
+        SelectIngredientA = 0,  // 1つ目の素材を選ぶ
+        SelectIngredientB = 1,  // 2つ目の素材を選ぶ
+        SetTemperature = 2,     // 温度を設定する
+        BrewPotion = 3,         // 調合ボタンを押す
+        TastePotion = 4,        // 試飲ボタンを押す
+        CheckTasteResult = 5,   // 試飲結果（色・香り・効果）を確認する
+
+        // --- 推理・手帳パート ---
+        OpenNotebook = 6,       // 手帳を開く
+        CheckHintMemo = 7,      // 先代の制作メモ（ヒント）を確認する
+        SelectIngredientA_Note = 8, // 手帳で素材Aを選ぶ
+        SelectIngredientB_Note = 9, // 手帳で素材Bを選ぶ
+        SelectColor = 10,       // 手帳で色を選ぶ
+        SelectScent = 11,       // 手帳で香りを選ぶ
+        SelectEffect = 12,      // 手帳で効果を選ぶ
+        ConfirmRecipe = 13,     // 確定（ハンコ）ボタンを押して推理を確定する
+
         Completed = 99
     }
 
@@ -27,11 +35,18 @@ public class TutorialManager : MonoBehaviour
     public struct StepArrow
     {
         public TutorialStep step;
-        public Image arrowImage; // その手順で表示する矢印Image（向きや位置を事前にUI上で配置）
+        public Image arrowImage;          // 矢印Image
+        public GameObject highlightFrame; // ★ セットで表示する枠（点滅なし）
+        public float frameDuration;       // ★ 枠を表示する秒数（例：2.5f。0以下ならデフォルト値を使用）
     }
 
     [Header("ステップごとの矢印設定")]
     [SerializeField] private StepArrow[] stepArrows;
+
+    [Header("枠演出の設定")]
+    [SerializeField] private float defaultFrameDuration = 2.5f; // 2-3秒想定
+
+    private Coroutine hideFrameCoroutine;
 
     [Header("デバッグ設定")]
     [SerializeField] private bool forcePlayInEditor = false; // エディタ上で毎回テストしたいとき用
@@ -84,16 +99,72 @@ public class TutorialManager : MonoBehaviour
         isTutorialActive = true;
         currentIndex = -1;
 
+        float activeFrameDuration = 0f;
+        bool hasMatchedStep = false;
+
         for (int i = 0; i < stepArrows.Length; i++)
         {
-            if (stepArrows[i].step == currentStep && stepArrows[i].arrowImage != null)
+            if (stepArrows[i].step == currentStep)
             {
-                stepArrows[i].arrowImage.gameObject.SetActive(true);
-                if (currentIndex == -1)
+                if (stepArrows[i].arrowImage != null)
+                {
+                    stepArrows[i].arrowImage.gameObject.SetActive(true);
+                }
+
+                if (stepArrows[i].highlightFrame != null)
+                {
+                    stepArrows[i].highlightFrame.SetActive(true);
+                }
+
+                if (!hasMatchedStep)
                 {
                     currentIndex = i;
+                    activeFrameDuration = stepArrows[i].frameDuration > 0f
+                        ? stepArrows[i].frameDuration
+                        : defaultFrameDuration;
+                    hasMatchedStep = true;
                 }
             }
+        }
+
+        if (hasMatchedStep && activeFrameDuration > 0f)
+        {
+            hideFrameCoroutine = StartCoroutine(HideFramesAfterDelay(currentStep, activeFrameDuration));
+        }
+    }
+
+    private IEnumerator HideFramesAfterDelay(TutorialStep targetStep, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        // すでに別のステップに進んでいたら何もしない
+        if (GameFlowManager.Instance == null || GameFlowManager.Instance.CurrentTutorialStep != targetStep)
+        {
+            hideFrameCoroutine = null;
+            yield break;
+        }
+
+        if (stepArrows != null)
+        {
+            for (int i = 0; i < stepArrows.Length; i++)
+            {
+                if (stepArrows[i].step == targetStep && stepArrows[i].highlightFrame != null)
+                {
+                    stepArrows[i].highlightFrame.SetActive(false);
+                }
+            }
+        }
+
+        hideFrameCoroutine = null;
+
+        // 試飲結果の確認枠が消えたタイミングで、自動的に「手帳を開く」へ移行する
+        if (targetStep == TutorialStep.CheckTasteResult)
+        {
+            CompleteStep(TutorialStep.CheckTasteResult, TutorialStep.OpenNotebook);
+        }
+        else if (targetStep == TutorialStep.CheckHintMemo)
+        {
+            CompleteStep(TutorialStep.CheckHintMemo, TutorialStep.SelectIngredientA_Note);
         }
     }
 
@@ -175,12 +246,22 @@ public class TutorialManager : MonoBehaviour
 
     private void HideAllArrows()
     {
+        if (hideFrameCoroutine != null)
+        {
+            StopCoroutine(hideFrameCoroutine);
+            hideFrameCoroutine = null;
+        }
+
         if (stepArrows == null) return;
         for (int i = 0; i < stepArrows.Length; i++)
         {
             if (stepArrows[i].arrowImage != null)
             {
                 stepArrows[i].arrowImage.gameObject.SetActive(false);
+            }
+            if (stepArrows[i].highlightFrame != null)
+            {
+                stepArrows[i].highlightFrame.SetActive(false);
             }
         }
     }

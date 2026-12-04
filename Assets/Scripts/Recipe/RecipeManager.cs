@@ -255,12 +255,12 @@ public class RecipeManager : MonoBehaviour
         }
 
         if (GameFlowManager.Instance != null &&
-     !GameFlowManager.Instance.HasSeenTutorial &&
-     GameFlowManager.Instance.CurrentTutorialStep == TutorialManager.TutorialStep.ConfirmRecipe)
+    !GameFlowManager.Instance.HasSeenTutorial &&
+    GameFlowManager.Instance.CurrentTutorialStep == TutorialManager.TutorialStep.ConfirmRecipe)
         {
             TutorialManager.Instance?.CompleteStep(
                 TutorialManager.TutorialStep.ConfirmRecipe,
-                TutorialManager.TutorialStep.ingredientA);
+                TutorialManager.TutorialStep.CheckHintMemo);
         }
         else
         {
@@ -366,47 +366,47 @@ public class RecipeManager : MonoBehaviour
 
         switch (gfm.CurrentTutorialStep)
         {
-            case TutorialManager.TutorialStep.ingredientA:
+            case TutorialManager.TutorialStep.SelectIngredientA_Note:
                 if (changedKey == "ingredientA")
                 {
                     TutorialManager.Instance?.CompleteStep(
-                        TutorialManager.TutorialStep.ingredientA,
-                        TutorialManager.TutorialStep.ingredientB);
+                        TutorialManager.TutorialStep.SelectIngredientA_Note,
+                        TutorialManager.TutorialStep.SelectIngredientB_Note);
                 }
                 break;
 
-            case TutorialManager.TutorialStep.ingredientB:
+            case TutorialManager.TutorialStep.SelectIngredientB_Note:
                 if (changedKey == "ingredientB")
                 {
                     TutorialManager.Instance?.CompleteStep(
-                        TutorialManager.TutorialStep.ingredientB,
-                        TutorialManager.TutorialStep.Color);
+                        TutorialManager.TutorialStep.SelectIngredientB_Note,
+                        TutorialManager.TutorialStep.SelectColor);
                 }
                 break;
 
-            case TutorialManager.TutorialStep.Color:
+            case TutorialManager.TutorialStep.SelectColor:
                 if (changedKey == "Color")
                 {
                     TutorialManager.Instance?.CompleteStep(
-                        TutorialManager.TutorialStep.Color,
-                        TutorialManager.TutorialStep.Scene);
+                        TutorialManager.TutorialStep.SelectColor,
+                        TutorialManager.TutorialStep.SelectScent);
                 }
                 break;
 
-            case TutorialManager.TutorialStep.Scene:
+            case TutorialManager.TutorialStep.SelectScent:
                 if (changedKey == "Scene")
                 {
                     TutorialManager.Instance?.CompleteStep(
-                        TutorialManager.TutorialStep.Scene,
-                        TutorialManager.TutorialStep.Effect);
+                        TutorialManager.TutorialStep.SelectScent,
+                        TutorialManager.TutorialStep.SelectEffect);
                 }
                 break;
 
-            case TutorialManager.TutorialStep.Effect:
+            case TutorialManager.TutorialStep.SelectEffect:
                 if (changedKey == "Effect")
                 {
                     TutorialManager.Instance?.CompleteStep(
-                        TutorialManager.TutorialStep.Effect,
+                        TutorialManager.TutorialStep.SelectEffect,
                         TutorialManager.TutorialStep.Completed);
                 }
                 break;
@@ -694,6 +694,7 @@ public class RecipeManager : MonoBehaviour
             Debug.Log($"【確定！】レシピ {currentPageIndex + 1} が確定しました！");
 
             CheckProgressionAfterConfirm();
+
         }
     }
 
@@ -736,10 +737,7 @@ public class RecipeManager : MonoBehaviour
 
             Debug.Log($"【確定！】レシピ {currentPageIndex + 1} が正解と完全一致しました！");
 
-            TutorialManager.Instance?.CompleteStep(
-        TutorialManager.TutorialStep.ConfirmRecipe,
-        TutorialManager.TutorialStep.Completed
-       );
+           
 
             CheckProgressionAfterConfirm();
         }
