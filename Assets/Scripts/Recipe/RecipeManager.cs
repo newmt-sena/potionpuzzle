@@ -407,7 +407,7 @@ public class RecipeManager : MonoBehaviour
                 {
                     TutorialManager.Instance?.CompleteStep(
                         TutorialManager.TutorialStep.Effect,
-                        TutorialManager.TutorialStep.ConfirmRecipe);
+                        TutorialManager.TutorialStep.Completed);
                 }
                 break;
         }
@@ -736,13 +736,15 @@ public class RecipeManager : MonoBehaviour
 
             Debug.Log($"【確定！】レシピ {currentPageIndex + 1} が正解と完全一致しました！");
 
+            TutorialManager.Instance?.CompleteStep(
+        TutorialManager.TutorialStep.ConfirmRecipe,
+        TutorialManager.TutorialStep.Completed
+       );
+
             CheckProgressionAfterConfirm();
         }
 
-        TutorialManager.Instance?.CompleteStep(
-         TutorialManager.TutorialStep.ConfirmRecipe,
-         TutorialManager.TutorialStep.Completed
-        );
+       
     }
 
     private void CleanUpConfirmedInputs(RecipeSlot page)
