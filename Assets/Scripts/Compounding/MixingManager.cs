@@ -290,7 +290,7 @@ public class MixingManager : MonoBehaviour
 
     private void UpdateTemperatureUI()
     {
-        TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.SetTemperature);
+        //TutorialManager.Instance?.NotifyStepCompleted(TutorialManager.TutorialStep.SetTemperature);
 
         bool isCold = (currentTemp == MixingResultDatabase.Temperature.Cold);
         bool isNormal = (currentTemp == MixingResultDatabase.Temperature.Normal);
@@ -346,7 +346,7 @@ public class MixingManager : MonoBehaviour
         {
             TutorialManager.Instance?.CompleteStep(
                 TutorialManager.TutorialStep.BrewPotion,
-                TutorialManager.TutorialStep.TastePotion);
+                TutorialManager.TutorialStep.CheckBrewResult);
             ExecuteMixing();
         }
         else if (currentPhase == PotionPhase.Mixed)
@@ -428,8 +428,8 @@ public class MixingManager : MonoBehaviour
         
 
         // 素材スロット選択をクリアして試飲ボタンへ変化させる
-        selectedIngredient1 = string.Empty;
-        selectedIngredient2 = string.Empty;
+        //selectedIngredient1 = string.Empty;
+        //selectedIngredient2 = string.Empty;
         UpdateUI();
     }
 

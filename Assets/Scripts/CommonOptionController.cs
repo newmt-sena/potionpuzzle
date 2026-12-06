@@ -66,9 +66,9 @@ public class CommonOptionController : MonoBehaviour
             optionPanel.SetActive(true);
             optionPanel.transform.SetAsLastSibling(); // Žè‘O‚É•\Ž¦
 
-            if (EventSystem.current != null && closeButton != null)
+            if (EventSystem.current != null)
             {
-                EventSystem.current.SetSelectedGameObject(closeButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(null);
             }
         }
 

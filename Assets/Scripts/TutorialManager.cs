@@ -15,18 +15,19 @@ public class TutorialManager : MonoBehaviour
         SelectIngredientB = 1,  // 2つ目の素材を選ぶ
         SetTemperature = 2,     // 温度を設定する
         BrewPotion = 3,         // 調合ボタンを押す
-        TastePotion = 4,        // 試飲ボタンを押す
-        CheckTasteResult = 5,   // 試飲結果（色・香り・効果）を確認する
+        CheckBrewResult = 4,    // 調合結果（色・香り）を確認する
+        TastePotion = 5,        // 試飲ボタンを押す
+        CheckTasteResult = 6,   // 試飲結果（味・効果）を確認する
 
         // --- 推理・手帳パート ---
-        OpenNotebook = 6,       // 手帳を開く
-        CheckHintMemo = 7,      // 先代の制作メモ（ヒント）を確認する
-        SelectIngredientA_Note = 8, // 手帳で素材Aを選ぶ
-        SelectIngredientB_Note = 9, // 手帳で素材Bを選ぶ
-        SelectColor = 10,       // 手帳で色を選ぶ
-        SelectScent = 11,       // 手帳で香りを選ぶ
-        SelectEffect = 12,      // 手帳で効果を選ぶ
-        ConfirmRecipe = 13,     // 確定（ハンコ）ボタンを押して推理を確定する
+        OpenNotebook = 7,           // 手帳を開く
+        CheckHintMemo = 8,          // 先代の制作メモ（ヒント）を確認する
+        SelectIngredientA_Note = 9, // 手帳で素材Aを選ぶ
+        SelectIngredientB_Note = 10,// 手帳で素材Bを選ぶ
+        SelectColor = 11,           // 手帳で色を選ぶ
+        SelectScent = 12,           // 手帳で香りを選ぶ
+        SelectEffect = 13,          // 手帳で効果を選ぶ
+        ConfirmRecipe = 14,         // 確定（ハンコ）ボタンを押して推理を確定する
 
         Completed = 99
     }
@@ -158,7 +159,11 @@ public class TutorialManager : MonoBehaviour
         hideFrameCoroutine = null;
 
         // 試飲結果の確認枠が消えたタイミングで、自動的に「手帳を開く」へ移行する
-        if (targetStep == TutorialStep.CheckTasteResult)
+        if (targetStep == TutorialStep.CheckBrewResult)
+        {
+            CompleteStep(TutorialStep.CheckBrewResult, TutorialStep.TastePotion);
+        }
+        else if (targetStep == TutorialStep.CheckTasteResult)
         {
             CompleteStep(TutorialStep.CheckTasteResult, TutorialStep.OpenNotebook);
         }

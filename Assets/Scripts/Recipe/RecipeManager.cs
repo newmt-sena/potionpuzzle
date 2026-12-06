@@ -254,13 +254,25 @@ public class RecipeManager : MonoBehaviour
             isUpdatingUI = false;
         }
 
-        if (GameFlowManager.Instance != null &&
-    !GameFlowManager.Instance.HasSeenTutorial &&
-    GameFlowManager.Instance.CurrentTutorialStep == TutorialManager.TutorialStep.ConfirmRecipe)
+        var gfm = GameFlowManager.Instance;
+        if (gfm != null && !gfm.HasSeenTutorial)
         {
-            TutorialManager.Instance?.CompleteStep(
-                TutorialManager.TutorialStep.ConfirmRecipe,
-                TutorialManager.TutorialStep.CheckHintMemo);
+            if (gfm.CurrentTutorialStep == TutorialManager.TutorialStep.OpenNotebook)
+            {
+                TutorialManager.Instance?.CompleteStep(
+                    TutorialManager.TutorialStep.OpenNotebook,
+                    TutorialManager.TutorialStep.CheckHintMemo);
+            }
+            else if (gfm.CurrentTutorialStep == TutorialManager.TutorialStep.ConfirmRecipe)
+            {
+                TutorialManager.Instance?.CompleteStep(
+                    TutorialManager.TutorialStep.ConfirmRecipe,
+                    TutorialManager.TutorialStep.CheckHintMemo);
+            }
+            else
+            {
+                TutorialManager.Instance?.RefreshArrows();
+            }
         }
         else
         {

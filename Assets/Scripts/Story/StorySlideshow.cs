@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class StorySlideshow : MonoBehaviour
@@ -74,9 +75,15 @@ public class StorySlideshow : MonoBehaviour
     {
         if (isFinished) return;
 
+        // オプション等でポーズ中（Time.timeScale == 0）は紙芝居を進めない
+        if (Time.timeScale <= 0f) return;
+
         // 画面クリック／タップで次へ進む（または文字送り全文表示）
         if (Input.GetMouseButtonDown(0))
         {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
             Advance();
         }
 
