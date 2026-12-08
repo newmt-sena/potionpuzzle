@@ -1694,7 +1694,7 @@ MonoBehaviour:
     showEmote: 010000000000
     emoteOnLeftChar: 000000000000
     emoteIndices: 0e000000ffffffffffffffffffffffffffffffffffffffff
-    eventBackground: {fileID: 0}
+    eventBackground: {fileID: 21300000, guid: 38eb964a6386a0f42b15a674a0ce2257, type: 3}
     backgroundSprites: []
   - sentences:
     - "\u2026\u2026\u3093\uFF1F\u306A\u3093\u3060\u3053\u306E\u30CE\u30FC\u30C8\u306F\u3002\u968F\u5206\u57C3\u3060\u3089\u3051\u3060\u306A"
@@ -2820,7 +2820,7 @@ GameObject:
   - component: {fileID: 1460909067}
   - component: {fileID: 1460909066}
   m_Layer: 5
-  m_Name: Image
+  m_Name: ArrowImage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
