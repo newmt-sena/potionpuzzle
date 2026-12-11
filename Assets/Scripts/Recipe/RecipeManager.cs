@@ -278,6 +278,8 @@ public class RecipeManager : MonoBehaviour
         {
             TutorialManager.Instance?.RefreshArrows();
         }
+
+        TutorialManager.Instance?.SetNotebookPageIndex(currentPageIndex);
     }
 
     private void UpdateNavigationButtons()
@@ -452,6 +454,7 @@ public class RecipeManager : MonoBehaviour
         }
 
         BringFixedButtonsToFront();
+        TutorialManager.Instance?.SetNotebookPageIndex(-1);
     }
 
     /// <summary>
@@ -648,7 +651,7 @@ public class RecipeManager : MonoBehaviour
 
         BringFixedButtonsToFront();
         InitializeTableOfContents();
-        TutorialManager.Instance?.RefreshArrows();
+        TutorialManager.Instance?.SetNotebookPageIndex(-1);
     }
 
 

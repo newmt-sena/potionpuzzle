@@ -47,13 +47,16 @@ public class TutorialManager : MonoBehaviour
     [Header("枠演出の設定")]
     [SerializeField] private float defaultFrameDuration = 2.5f; // 2-3秒想定
 
-    private Coroutine hideFrameCoroutine;
+    [Header("手帳チュートリアルの対象ページ")]
+    [SerializeField] private int tutorialRecipePageIndex = 0;
 
     [Header("デバッグ設定")]
     [SerializeField] private bool forcePlayInEditor = false; // エディタ上で毎回テストしたいとき用
 
+    private Coroutine hideFrameCoroutine;
     private int currentIndex = -1;
     private bool isTutorialActive = false;
+    private bool isPausedByPage = false;
 
     private void Awake()
     {
@@ -72,12 +75,58 @@ public class TutorialManager : MonoBehaviour
     }
 
     /// <summary>
+    /// 手帳の現在ページに合わせて、推理・手帳パートの矢印表示を切り替える
+    /// </summary>
+    public void SetNotebookPageIndex(int pageIndex)
+    {
+        if (GameFlowManager.Instance == null || GameFlowManager.Instance.HasSeenTutorial)
+        {
+            isPausedByPage = false;
+            return;
+        }
+
+        TutorialStep step = GameFlowManager.Instance.CurrentTutorialStep;
+        if (!IsNotebookStep(step))
+        {
+            isPausedByPage = false;
+            return;
+        }
+
+        bool isTargetPage = (pageIndex == tutorialRecipePageIndex);
+        isPausedByPage = !isTargetPage;
+
+        if (!isTargetPage)
+        {
+            HideAllArrows();
+        }
+        else
+        {
+            RefreshArrows();
+        }
+    }
+
+    private bool IsNotebookStep(TutorialStep step)
+    {
+        return step == TutorialStep.CheckHintMemo ||
+           step == TutorialStep.SelectIngredientA_Note ||
+           step == TutorialStep.SelectIngredientB_Note ||
+           step == TutorialStep.SelectColor ||
+           step == TutorialStep.SelectScent ||
+           step == TutorialStep.SelectEffect;
+    }
+
+    /// <summary>
     /// 現在の進行状況に合わせて、このシーン内の矢印表示を更新する
     /// </summary>
     public void RefreshArrows()
     {
-        Debug.Log($"[TutorialManager.RefreshArrows] step={GameFlowManager.Instance?.CurrentTutorialStep}");
+        Debug.Log($"[TutorialManager.RefreshArrows] step={GameFlowManager.Instance?.CurrentTutorialStep}, pausedByPage={isPausedByPage}");
         HideAllArrows();
+
+        if (isPausedByPage)
+        {
+            return;
+        }
 
         bool isCompleted = GameFlowManager.Instance != null && GameFlowManager.Instance.HasSeenTutorial;
 #if UNITY_EDITOR
@@ -186,6 +235,7 @@ public class TutorialManager : MonoBehaviour
 
     public void StartTutorial()
     {
+        isPausedByPage = false;
         isTutorialActive = true;
         currentIndex = 0;
         ShowCurrentArrow();

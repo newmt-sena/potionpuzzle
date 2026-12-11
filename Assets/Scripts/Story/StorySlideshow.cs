@@ -31,6 +31,7 @@ public class StorySlideshow : MonoBehaviour
     [SerializeField] private float charInterval = 0.05f;
     [SerializeField] private bool playVoiceSE = false;
     [SerializeField] private SoundManager.SEType voiceSEType = SoundManager.SEType.UI_Click; // プロジェクトのSETypeに合わせて変更
+    [SerializeField]public Animator nextArrow; // ページ送り
 
     [Header("進行設定")]
     [SerializeField] private bool autoAdvance = false;
@@ -106,6 +107,8 @@ public class StorySlideshow : MonoBehaviour
         if (isTyping)
         {
             CompleteCurrentLineImmediately();
+
+            nextArrow.gameObject.SetActive(true);
             return;
         }
 
@@ -186,6 +189,8 @@ public class StorySlideshow : MonoBehaviour
         isTyping = true;
         storyText.text = string.Empty;
 
+        if (nextArrow != null) nextArrow.gameObject.SetActive(false);
+
         int charCount = 0;
         foreach (char c in fullText)
         {
@@ -204,6 +209,8 @@ public class StorySlideshow : MonoBehaviour
         }
 
         isTyping = false;
+        if (nextArrow != null) nextArrow.gameObject.SetActive(true);
+
         typingCoroutine = null;
         StartAutoRoutineIfNeeded();
     }
