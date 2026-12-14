@@ -1,9 +1,20 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameFlowManager : MonoBehaviour
 {
     public static GameFlowManager Instance { get; private set; }
+    private const string FlowSaveKey = "GameFlowManager_State_v1";
+
+    [Serializable]
+    private class FlowSaveData
+    {
+        public bool hasSeenTutorial;
+        public int currentTutorialStep;
+        public bool hasSeenInterlude;
+        public bool hasReachedMainLoop;
+    }
 
     public enum StoryMode
     {
@@ -32,15 +43,26 @@ public class GameFlowManager : MonoBehaviour
     public StoryMode CurrentStoryMode { get; private set; } = StoryMode.Opening;
     public DialogueMode CurrentDialogueMode { get; private set; } = DialogueMode.Intro;
     public TutorialManager.TutorialStep CurrentTutorialStep { get; private set; }
-    = TutorialManager.TutorialStep.SelectIngredientA;
+        = TutorialManager.TutorialStep.SelectIngredientA;
 
     public bool HasReachedMainLoop { get; private set; } = false;
-    public bool HasSeenTutorial { get; set; } = false;
+
+    private bool hasSeenTutorial = false;
+    public bool HasSeenTutorial
+    {
+        get => hasSeenTutorial;
+        set
+        {
+            if (hasSeenTutorial == value) return;
+            hasSeenTutorial = value;
+            SaveFlowState();
+        }
+    }
+
     public bool HasSeenInterlude { get; set; } = false;
 
     private void Awake()
     {
-        
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -49,6 +71,8 @@ public class GameFlowManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        LoadFlowState();
     }
 
     public void ReturnToTitle()
@@ -70,11 +94,15 @@ public class GameFlowManager : MonoBehaviour
     {
         RecipeDataStore.ResetAll();
 
-        HasSeenTutorial = false;
+        hasSeenTutorial = false;
+        CurrentTutorialStep = TutorialManager.TutorialStep.SelectIngredientA;
         HasSeenInterlude = false;
         HasReachedMainLoop = false;
         CurrentStoryMode = StoryMode.Opening;
+        CurrentDialogueMode = DialogueMode.Intro;
         Time.timeScale = 1f;
+
+        SaveFlowState();
 
         SceneManager.LoadScene(storySceneName);
     }
@@ -149,6 +177,7 @@ public class GameFlowManager : MonoBehaviour
         if (CurrentDialogueMode == DialogueMode.Intro)
         {
             HasReachedMainLoop = true;
+            SaveFlowState();
             SceneManager.LoadScene(mixingSceneName);
         }
         else if (CurrentDialogueMode == DialogueMode.Interlude)
@@ -184,6 +213,7 @@ public class GameFlowManager : MonoBehaviour
 
         HasSeenInterlude = true;
         CurrentDialogueMode = DialogueMode.Interlude;
+        SaveFlowState();
         Time.timeScale = 1f;
         SceneManager.LoadScene(dialogueSceneName);
     }
@@ -200,7 +230,7 @@ public class GameFlowManager : MonoBehaviour
 
     /// <summary>
     /// チュートリアル関連
-    /// <summary> 
+    /// </summary>
     public void AdvanceTutorialStep(TutorialManager.TutorialStep completedStep, TutorialManager.TutorialStep nextStep)
     {
         if (HasSeenTutorial) return;
@@ -211,17 +241,59 @@ public class GameFlowManager : MonoBehaviour
             CurrentTutorialStep = nextStep;
             if (CurrentTutorialStep == TutorialManager.TutorialStep.Completed)
             {
-                HasSeenTutorial = true;
+                hasSeenTutorial = true;
             }
+            SaveFlowState();
         }
     }
 
     public void ResetTutorial()
     {
-        HasSeenTutorial = false;
+        hasSeenTutorial = false;
         CurrentTutorialStep = TutorialManager.TutorialStep.SelectIngredientA;
+        SaveFlowState();
     }
 
+    public void SaveFlowState()
+    {
+        var data = new FlowSaveData
+        {
+            hasSeenTutorial = hasSeenTutorial,
+            currentTutorialStep = (int)CurrentTutorialStep,
+            hasSeenInterlude = HasSeenInterlude,
+            hasReachedMainLoop = HasReachedMainLoop
+        };
+
+        string json = JsonUtility.ToJson(data);
+        PlayerPrefs.SetString(FlowSaveKey, json);
+        PlayerPrefs.Save();
+    }
+
+    public void LoadFlowState()
+    {
+        hasSeenTutorial = false;
+        CurrentTutorialStep = TutorialManager.TutorialStep.SelectIngredientA;
+        HasSeenInterlude = false;
+        HasReachedMainLoop = false;
+
+        if (!PlayerPrefs.HasKey(FlowSaveKey)) return;
+
+        string json = PlayerPrefs.GetString(FlowSaveKey, string.Empty);
+        if (string.IsNullOrEmpty(json)) return;
+
+        var data = JsonUtility.FromJson<FlowSaveData>(json);
+        if (data == null) return;
+
+        hasSeenTutorial = data.hasSeenTutorial;
+        HasSeenInterlude = data.hasSeenInterlude;
+        HasReachedMainLoop = data.hasReachedMainLoop;
+
+        var loadedStep = (TutorialManager.TutorialStep)data.currentTutorialStep;
+        if (Enum.IsDefined(typeof(TutorialManager.TutorialStep), loadedStep))
+        {
+            CurrentTutorialStep = loadedStep;
+        }
+    }
 
     /// <summary>
     /// ゲームを終了する

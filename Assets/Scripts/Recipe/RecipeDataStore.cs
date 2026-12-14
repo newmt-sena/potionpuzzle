@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class RecipeDataStore
 {
     private const string ClearedAllKey = "RecipeDataStore_HasClearedAllRecipes";
+    private const string ProgressSaveKey = "RecipeDataStore_ProgressJson_v1";
 
+    [Serializable]
     public class SavedRecipeData
     {
         public bool isConfirmed;
@@ -15,7 +18,39 @@ public static class RecipeDataStore
         public string inputScent;
     }
 
+    [Serializable]
+    private class PageEntry
+    {
+        public int index;
+        public SavedRecipeData data;
+    }
+
+    // ★ 実験ログの1件分データ
+    [Serializable]
+    public class MixingLog
+    {
+        public string ingredientA;
+        public string ingredientB;
+        public MixingResultDatabase.Temperature temp;
+        public string resultColor;
+        public string scentComment;
+        public string tasteComment;
+    }
+
+    [Serializable]
+    private class SavePayload
+    {
+        public List<PageEntry> pages = new List<PageEntry>();
+        public List<MixingLog> logs = new List<MixingLog>();
+    }
+
     public static Dictionary<int, SavedRecipeData> SavedPages = new Dictionary<int, SavedRecipeData>();
+    public static List<MixingLog> MixingLogs = new List<MixingLog>();
+
+    static RecipeDataStore()
+    {
+        LoadProgress();
+    }
 
     /// <summary>
     /// 一度でも全レシピをクリアしたか（永続化）
@@ -52,6 +87,7 @@ public static class RecipeDataStore
             inputColor = color,
             inputScent = scent
         };
+        SaveProgress();
     }
 
     public static SavedRecipeData GetPageData(int index)
@@ -62,22 +98,9 @@ public static class RecipeDataStore
     public static void Clear()
     {
         SavedPages.Clear();
+        SaveProgress();
     }
-
-
-    // ★ 実験ログの1件分データ
-    public class MixingLog
-    {
-        public string ingredientA;
-        public string ingredientB;
-        public MixingResultDatabase.Temperature temp;
-        public string resultColor;
-        public string scentComment;
-        public string tasteComment;
-    }
-
-    // ログ保持用のリスト
-    public static List<MixingLog> MixingLogs = new List<MixingLog>();
+    
 
     public static void AddLog(MixingLog log)
     {
@@ -89,6 +112,8 @@ public static class RecipeDataStore
         {
             MixingLogs.RemoveAt(0); // 0番目（最古）を削除
         }
+
+        SaveProgress();
     }
 
     /// <summary>
@@ -98,6 +123,12 @@ public static class RecipeDataStore
     {
         SavedPages.Clear();
         MixingLogs.Clear();
+
+        if (PlayerPrefs.HasKey(ProgressSaveKey))
+        {
+            PlayerPrefs.DeleteKey(ProgressSaveKey);
+        }
+        PlayerPrefs.Save();
     }
 
     /// <summary>
@@ -108,9 +139,73 @@ public static class RecipeDataStore
         return SavedPages.Count > 0 || MixingLogs.Count > 0;
     }
 
+    public static void SaveProgress()
+    {
+        var payload = new SavePayload();
+
+        foreach (var pair in SavedPages)
+        {
+            if (pair.Value != null)
+            {
+                payload.pages.Add(new PageEntry
+                {
+                    index = pair.Key,
+                    data = pair.Value
+                });
+            }
+        }
+
+        if (MixingLogs != null)
+        {
+            payload.logs.AddRange(MixingLogs);
+        }
+
+        string json = JsonUtility.ToJson(payload);
+        PlayerPrefs.SetString(ProgressSaveKey, json);
+        PlayerPrefs.Save();
+    }
+
+    public static void LoadProgress()
+    {
+        SavedPages.Clear();
+        MixingLogs.Clear();
+
+        if (!PlayerPrefs.HasKey(ProgressSaveKey)) return;
+
+        string json = PlayerPrefs.GetString(ProgressSaveKey, string.Empty);
+        if (string.IsNullOrEmpty(json)) return;
+
+        var payload = JsonUtility.FromJson<SavePayload>(json);
+        if (payload == null) return;
+
+        if (payload.pages != null)
+        {
+            foreach (var entry in payload.pages)
+            {
+                if (entry != null && entry.data != null)
+                {
+                    SavedPages[entry.index] = entry.data;
+                }
+            }
+        }
+
+        if (payload.logs != null)
+        {
+            MixingLogs.AddRange(payload.logs);
+            while (MixingLogs.Count > 5)
+            {
+                MixingLogs.RemoveAt(0);
+            }
+        }
+    }
+
+
 
     public static void ClearLogs()
     {
         MixingLogs.Clear();
+        SaveProgress();
     }
+
+
 }
