@@ -3,9 +3,22 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
 using UnityEngine.EventSystems;
+using System;
+using System.Collections.Generic;
 
 public class CommonOptionController : MonoBehaviour
 {
+    [Serializable]
+    public struct ResolutionPreset
+    {
+        public string label;
+        public int width;
+        public int height;
+    }
+
+    private const string ScreenModeKey = "Option_Fullscreen_v1";
+    private const string ResolutionIndexKey = "Option_ResolutionIndex_v1";
+
     [Header("UI参照")]
     [SerializeField] private GameObject optionPanel;     // 設定ウィンドウ本体（Panel）
     [SerializeField] private Button openButton;          // オプションを開くボタン
@@ -14,12 +27,29 @@ public class CommonOptionController : MonoBehaviour
     [SerializeField] private Slider seSlider;            // SE音量スライダー
     [SerializeField] private Button quitOrTitleButton;   // ゲーム終了 または タイトルへ戻るボタン
 
+    [Header("画面表示・解像度UI参照")]
+    [SerializeField] private Toggle fullscreenToggle;          // ON: フルスクリーン / OFF: ウィンドウ
+    [SerializeField] private TMP_Dropdown resolutionDropdown; // 解像度選択ドロップダウン
+
+    [Header("解像度プリセット（16:9基準）")]
+    [SerializeField]
+    private List<ResolutionPreset> resolutions = new List<ResolutionPreset>
+    {
+        new ResolutionPreset { label = "960 x 540", width = 960, height = 540 },
+        new ResolutionPreset { label = "1280 x 720", width = 1280, height = 720 },
+        new ResolutionPreset { label = "1920 x 1080", width = 1920, height = 1080 }
+        
+    };
+
     [Header("遷移設定")]
     [SerializeField] private bool isReturnToTitle = true; // trueならタイトルシーンへ、falseならアプリ終了
     [SerializeField] private string titleSceneName = "TitleScene";
 
+    [Header("PC操作設定")]
+    [SerializeField] private bool enableEscapeKey = true;
+
     private bool isInitialized = false;
-    
+    private bool isApplyingDisplayUI = false;
 
     private void Awake()
     {
@@ -38,9 +68,13 @@ public class CommonOptionController : MonoBehaviour
         // スライダーのイベント登録
         if (bgmSlider != null) bgmSlider.onValueChanged.AddListener(OnBgmChanged);
         if (seSlider != null) seSlider.onValueChanged.AddListener(OnSeChanged);
+
+        // 画面表示・解像度のイベント登録
+        if (fullscreenToggle != null) fullscreenToggle.onValueChanged.AddListener(OnFullscreenChanged);
+        if (resolutionDropdown != null) resolutionDropdown.onValueChanged.AddListener(OnResolutionChanged);
     }
 
-    void Start()
+    private void Start()
     {
         // 起動時にオプションパネルを確実に閉じておく
         if (optionPanel != null)
@@ -56,7 +90,58 @@ public class CommonOptionController : MonoBehaviour
         if (seSlider != null) seSlider.value = savedSe;
 
         ApplyVolume(savedBgm, savedSe);
+
+        // 保存されている画面表示・解像度をロードして適用・UI反映
+        ApplySavedDisplaySettings();
+        SetupDisplayUI();
+
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.RegisterOptionController(this);
+        }
+
         isInitialized = true;
+    }
+
+
+    public bool IsOptionOpen => optionPanel != null && optionPanel.activeSelf;
+
+    public bool CanOpenOption()
+    {
+        if (!enableEscapeKey || optionPanel == null || optionPanel.activeSelf)
+        {
+            return false;
+        }
+
+        if (openButton != null)
+        {
+            bool canClickOpen = openButton.gameObject.activeInHierarchy && openButton.interactable;
+            Debug.Log($"[CanOpenOption] openButton activeInHierarchy={openButton.gameObject.activeInHierarchy}, interactable={openButton.interactable}");
+            return canClickOpen;
+        }
+
+        return true;
+    }
+
+    public bool CanCloseOption()
+    {
+        return enableEscapeKey && optionPanel != null && optionPanel.activeSelf;
+    }
+
+    private void OnEnable()
+    {
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.RegisterOptionController(this);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (GameFlowManager.Instance != null && !gameObject.scene.isLoaded)
+        {
+            GameFlowManager.Instance.UnregisterOptionController(this);
+        }
     }
 
     public void OpenOption()
@@ -71,6 +156,8 @@ public class CommonOptionController : MonoBehaviour
                 EventSystem.current.SetSelectedGameObject(null);
             }
         }
+
+        SetupDisplayUI();
 
         if (SoundManager.Instance != null)
         {
@@ -87,11 +174,123 @@ public class CommonOptionController : MonoBehaviour
             optionPanel.SetActive(false);
         }
 
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+
         if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Cancel);
         }
         Time.timeScale = 1f; // 再開
+    }
+
+    private void ApplySavedDisplaySettings()
+    {
+        int defaultIndex = GetDefaultResolutionIndex();
+        int savedIndex = Mathf.Clamp(PlayerPrefs.GetInt(ResolutionIndexKey, defaultIndex), 0, Mathf.Max(0, resolutions.Count - 1));
+        bool isFullscreen = PlayerPrefs.GetInt(ScreenModeKey, 1) == 1;
+
+        ApplyResolutionAndMode(savedIndex, isFullscreen, savePrefs: false);
+    }
+
+    private void SetupDisplayUI()
+    {
+        isApplyingDisplayUI = true;
+
+        int defaultIndex = GetDefaultResolutionIndex();
+        int savedIndex = Mathf.Clamp(PlayerPrefs.GetInt(ResolutionIndexKey, defaultIndex), 0, Mathf.Max(0, resolutions.Count - 1));
+        bool isFullscreen = PlayerPrefs.GetInt(ScreenModeKey, 1) == 1;
+
+        if (resolutionDropdown != null && resolutions != null && resolutions.Count > 0)
+        {
+            resolutionDropdown.ClearOptions();
+            List<string> options = new List<string>();
+            for (int i = 0; i < resolutions.Count; i++)
+            {
+                options.Add(resolutions[i].label);
+            }
+            resolutionDropdown.AddOptions(options);
+            resolutionDropdown.value = savedIndex;
+            resolutionDropdown.RefreshShownValue();
+        }
+
+        if (fullscreenToggle != null)
+        {
+            fullscreenToggle.isOn = isFullscreen;
+        }
+
+        isApplyingDisplayUI = false;
+    }
+
+    private void OnFullscreenChanged(bool isFullscreen)
+    {
+        if (isApplyingDisplayUI) return;
+
+        int defaultIndex = GetDefaultResolutionIndex();
+        int fallbackIndex = Mathf.Clamp(PlayerPrefs.GetInt(ResolutionIndexKey, defaultIndex), 0, Mathf.Max(0, resolutions.Count - 1));
+        int targetIndex = resolutionDropdown != null ? resolutionDropdown.value : fallbackIndex;
+
+        ApplyResolutionAndMode(targetIndex, isFullscreen, savePrefs: true);
+
+        if (isInitialized && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        }
+    }
+
+    private void OnResolutionChanged(int index)
+    {
+        if (isApplyingDisplayUI) return;
+
+        bool isFullscreen = fullscreenToggle != null
+            ? fullscreenToggle.isOn
+            : (PlayerPrefs.GetInt(ScreenModeKey, 1) == 1);
+
+        ApplyResolutionAndMode(index, isFullscreen, savePrefs: true);
+
+        if (isInitialized && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Click);
+        }
+    }
+
+    private void ApplyResolutionAndMode(int resIndex, bool isFullscreen, bool savePrefs)
+    {
+        FullScreenMode mode = isFullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+
+        if (resolutions != null && resolutions.Count > 0)
+        {
+            resIndex = Mathf.Clamp(resIndex, 0, resolutions.Count - 1);
+            var preset = resolutions[resIndex];
+            Screen.SetResolution(preset.width, preset.height, mode);
+        }
+        else
+        {
+            Screen.fullScreenMode = mode;
+        }
+
+        if (savePrefs)
+        {
+            PlayerPrefs.SetInt(ScreenModeKey, isFullscreen ? 1 : 0);
+            PlayerPrefs.SetInt(ResolutionIndexKey, resIndex);
+            PlayerPrefs.Save();
+        }
+    }
+
+    private int GetDefaultResolutionIndex()
+    {
+        if (resolutions == null) return 0;
+
+        for (int i = 0; i < resolutions.Count; i++)
+        {
+            if (resolutions[i].width == 1920 && resolutions[i].height == 1080)
+            {
+                return i;
+            }
+        }
+        return 0;
     }
 
     private void OnBgmChanged(float value)

@@ -1058,6 +1058,7 @@ MonoBehaviour:
     highlightFrame: {fileID: 0}
     frameDuration: 0
   defaultFrameDuration: 2.5
+  tutorialRecipePageIndex: 0
   forcePlayInEditor: 0
 --- !u!1 &188841525
 GameObject:
@@ -6261,6 +6262,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 851354331}
     - target: {fileID: 6698195937456118805, guid: 7adc8af5fddb61f48816fd5715afd15d, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7731673339957789401, guid: 7adc8af5fddb61f48816fd5715afd15d, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7731673339957789401, guid: 7adc8af5fddb61f48816fd5715afd15d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}

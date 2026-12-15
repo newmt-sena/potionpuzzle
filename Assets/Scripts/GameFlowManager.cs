@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 
 public class GameFlowManager : MonoBehaviour
 {
+    private CommonOptionController currentOptionController;
     public static GameFlowManager Instance { get; private set; }
     private const string FlowSaveKey = "GameFlowManager_State_v1";
 
@@ -86,6 +87,63 @@ public class GameFlowManager : MonoBehaviour
     //    Time.timeScale = 1f;
     //    SceneManager.LoadScene(bonusSceneName);
     //}
+
+    public void RegisterOptionController(CommonOptionController controller)
+    {
+        if (controller == null) return;
+        currentOptionController = controller;
+    }
+
+    public void UnregisterOptionController(CommonOptionController controller)
+    {
+        if (currentOptionController == controller && controller == null)
+        {
+            currentOptionController = null;
+        }
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            HandleEscapeKey();
+        }
+    }
+
+    private void HandleEscapeKey()
+    {
+        if (currentOptionController == null) return;
+
+        if (currentOptionController.IsOptionOpen)
+        {
+            if (currentOptionController.CanCloseOption())
+            {
+                currentOptionController.CloseOption();
+            }
+        }
+        else if (currentOptionController.CanOpenOption())
+        {
+            currentOptionController.OpenOption();
+        }
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (currentOptionController == null)
+        {
+            currentOptionController = FindFirstObjectByType<CommonOptionController>();
+        }
+    }
 
     /// <summary>
     /// ニューゲーム開始（タイトル画面から呼ぶ）
