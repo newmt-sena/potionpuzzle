@@ -3971,7 +3971,7 @@ GameObject:
   - component: {fileID: 688551196}
   - component: {fileID: 688551195}
   m_Layer: 5
-  m_Name: Canvas
+  m_Name: TutorialArrowCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6261,6 +6261,10 @@ PrefabInstance:
       propertyPath: openButton
       value: 
       objectReference: {fileID: 851354331}
+    - target: {fileID: 6492075990575263023, guid: 7adc8af5fddb61f48816fd5715afd15d, type: 3}
+      propertyPath: tutorialArrowTarget
+      value: 
+      objectReference: {fileID: 688551197}
     - target: {fileID: 6698195937456118805, guid: 7adc8af5fddb61f48816fd5715afd15d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

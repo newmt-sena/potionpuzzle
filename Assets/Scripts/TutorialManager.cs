@@ -74,6 +74,12 @@ public class TutorialManager : MonoBehaviour
         RefreshArrows();
     }
 
+    private void Update()
+    {
+        if (Time.timeScale == 0f) return;
+        // 既存のチュートリアル進行処理
+    }
+
     /// <summary>
     /// 手帳の現在ページに合わせて、推理・手帳パートの矢印表示を切り替える
     /// </summary>

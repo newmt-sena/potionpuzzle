@@ -48,6 +48,10 @@ public class CommonOptionController : MonoBehaviour
     [Header("PC操作設定")]
     [SerializeField] private bool enableEscapeKey = true;
 
+    [Header("チュートリアル連動（任意）")]
+    [SerializeField] private Canvas tutorialArrowTarget;
+    private bool wasTutorialArrowActive;
+    
     private bool isInitialized = false;
     private bool isApplyingDisplayUI = false;
 
@@ -125,7 +129,10 @@ public class CommonOptionController : MonoBehaviour
 
     public bool CanCloseOption()
     {
-        return enableEscapeKey && optionPanel != null && optionPanel.activeSelf;
+        return enableEscapeKey
+        && optionPanel != null
+        && optionPanel.activeSelf
+        && !IsDropdownExpanded();
     }
 
     private void OnEnable()
@@ -146,6 +153,14 @@ public class CommonOptionController : MonoBehaviour
 
     public void OpenOption()
     {
+        if (IsOptionOpen) return;
+
+        if (tutorialArrowTarget != null)
+        {
+            wasTutorialArrowActive = tutorialArrowTarget.enabled;
+            tutorialArrowTarget.enabled = false;
+        }
+
         if (optionPanel != null)
         {
             optionPanel.SetActive(true);
@@ -169,6 +184,17 @@ public class CommonOptionController : MonoBehaviour
 
     public void CloseOption()
     {
+        if (!IsOptionOpen)
+        {
+            Time.timeScale = 1f;
+            return;
+        }
+
+        if (tutorialArrowTarget != null)
+        {
+            tutorialArrowTarget.enabled=wasTutorialArrowActive;
+        }
+
         if (optionPanel != null)
         {
             optionPanel.SetActive(false);
@@ -184,6 +210,15 @@ public class CommonOptionController : MonoBehaviour
             SoundManager.Instance.PlaySE(SoundManager.SEType.UI_Cancel);
         }
         Time.timeScale = 1f; // 再開
+    }
+
+    private void OnDestroy()
+    {
+        
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.UnregisterOptionController(this);
+        }
     }
 
     private void ApplySavedDisplaySettings()
@@ -221,11 +256,15 @@ public class CommonOptionController : MonoBehaviour
             fullscreenToggle.isOn = isFullscreen;
         }
 
+        UpdateResolutionDropdownVisibility(isFullscreen);
+
         isApplyingDisplayUI = false;
     }
 
     private void OnFullscreenChanged(bool isFullscreen)
     {
+        UpdateResolutionDropdownVisibility(isFullscreen);
+
         if (isApplyingDisplayUI) return;
 
         int defaultIndex = GetDefaultResolutionIndex();
@@ -240,6 +279,17 @@ public class CommonOptionController : MonoBehaviour
         }
     }
 
+    private void UpdateResolutionDropdownVisibility(bool isFullscreen)
+    {
+        if (resolutionDropdown == null) return;
+
+        if (isFullscreen)
+        {
+            resolutionDropdown.Hide();
+        }
+
+        resolutionDropdown.gameObject.SetActive(!isFullscreen);
+    }
     private void OnResolutionChanged(int index)
     {
         if (isApplyingDisplayUI) return;
@@ -307,6 +357,13 @@ public class CommonOptionController : MonoBehaviour
         ApplyVolume(bgmSlider != null ? bgmSlider.value : 1f, value);
                 
     }
+
+    public bool IsDropdownExpanded()
+    {
+        if (resolutionDropdown == null) return false;
+        return resolutionDropdown.transform.Find("Dropdown List") != null;
+    }
+
 
     public void PlaySliderSe()
     {
