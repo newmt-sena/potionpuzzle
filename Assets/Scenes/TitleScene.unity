@@ -794,7 +794,7 @@ MonoBehaviour:
   storySceneName: StoryScene
   dialogueSceneName: TalkScene
   mixingSceneName: MixingScene
-  interludeRequiredCount: 2
+  interludeRequiredCount: 9
 --- !u!4 &710921140
 Transform:
   m_ObjectHideFlags: 0

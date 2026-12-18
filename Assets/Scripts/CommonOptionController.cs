@@ -40,6 +40,9 @@ public class CommonOptionController : MonoBehaviour
         new ResolutionPreset { label = "1920 x 1080", width = 1920, height = 1080 }
         
     };
+    private const int FullscreenWidth = 1920;
+    private const int FullscreenHeight = 1080;
+
 
     [Header("遷移設定")]
     [SerializeField] private bool isReturnToTitle = true; // trueならタイトルシーンへ、falseならアプリ終了
@@ -310,22 +313,41 @@ public class CommonOptionController : MonoBehaviour
     {
         FullScreenMode mode = isFullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
 
+        int clampedIndex = 0;
         if (resolutions != null && resolutions.Count > 0)
         {
-            resIndex = Mathf.Clamp(resIndex, 0, resolutions.Count - 1);
-            var preset = resolutions[resIndex];
-            Screen.SetResolution(preset.width, preset.height, mode);
+            clampedIndex = Mathf.Clamp(resIndex, 0, resolutions.Count - 1);
+        }
+
+        if (isFullscreen)
+        {
+            // フルスクリーン時は 1920x1080 固定（ウィンドウ用解像度インデックスは上書きしない）
+            Screen.SetResolution(FullscreenWidth, FullscreenHeight, mode);
+
+            if (savePrefs)
+            {
+                PlayerPrefs.SetInt(ScreenModeKey, 1);
+                PlayerPrefs.Save();
+            }
         }
         else
         {
-            Screen.fullScreenMode = mode;
-        }
+            if (resolutions != null && resolutions.Count > 0)
+            {
+                var preset = resolutions[clampedIndex];
+                Screen.SetResolution(preset.width, preset.height, mode);
+            }
+            else
+            {
+                Screen.fullScreenMode = mode;
+            }
 
-        if (savePrefs)
-        {
-            PlayerPrefs.SetInt(ScreenModeKey, isFullscreen ? 1 : 0);
-            PlayerPrefs.SetInt(ResolutionIndexKey, resIndex);
-            PlayerPrefs.Save();
+            if (savePrefs)
+            {
+                PlayerPrefs.SetInt(ScreenModeKey, 0);
+                PlayerPrefs.SetInt(ResolutionIndexKey, clampedIndex);
+                PlayerPrefs.Save();
+            }
         }
     }
 

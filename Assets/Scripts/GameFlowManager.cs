@@ -96,7 +96,7 @@ public class GameFlowManager : MonoBehaviour
 
     public void UnregisterOptionController(CommonOptionController controller)
     {
-        if (currentOptionController == controller && controller == null)
+        if (controller != null && currentOptionController == controller)
         {
             currentOptionController = null;
         }
